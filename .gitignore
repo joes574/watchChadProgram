@@ -1,0 +1,21 @@
+# Build output
+build/
+*.exe
+*.obj
+*.o
+*.dll
+*.pdb
+
+# Generated reports (runtime output)
+deals.csv
+deals.json
+report.html
+
+# IDE / editor
+.vscode/
+.idea/
+*.user
+
+# OS files
+.DS_Store
+Thumbs.db
