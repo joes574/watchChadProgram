@@ -6,10 +6,9 @@ build/
 *.dll
 *.pdb
 
-# Generated reports (runtime output)
+# Generated datasets (runtime output)
 deals.csv
 deals.json
-report.html
 
 # IDE / editor
 .vscode/

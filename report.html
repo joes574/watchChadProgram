@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rolex Market Watch Scraper & Quality Intelligence</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0f1d;
+            --bg-card: rgba(18, 26, 47, 0.75);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --gold-accent: #d4af37;
+            --emerald-green: #10b981;
+            --cyan-accent: #06b6d4;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Outfit', sans-serif; }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            padding: 30px 20px;
+            background-image: radial-gradient(circle at 10% 20%, rgba(212, 175, 55, 0.08) 0%, transparent 40%),
+                              radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.08) 0%, transparent 40%);
+            min-height: 100vh;
+        }
+
+        .container { max-width: 1450px; margin: 0 auto; }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo-title { display: flex; align-items: center; gap: 15px; }
+        .crown-icon { font-size: 36px; color: var(--gold-accent); }
+        h1 { font-size: 28px; font-weight: 700; background: linear-gradient(135deg, #fff, var(--gold-accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .subtitle { color: var(--text-secondary); font-size: 14px; margin-top: 4px; }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .metric-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 4px; height: 100%;
+            background: var(--gold-accent);
+        }
+
+        .metric-value { font-size: 32px; font-weight: 700; color: var(--gold-accent); margin-top: 8px; }
+        .metric-label { font-size: 13px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .search-container {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-bar {
+            flex: 1;
+            min-width: 280px;
+            padding: 14px 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 15px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        .search-bar:focus { border-color: var(--gold-accent); box-shadow: 0 0 15px rgba(212, 175, 55, 0.2); }
+
+        .sort-btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .sort-btn {
+            padding: 12px 18px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .sort-btn:hover, .sort-btn.active {
+            border-color: var(--gold-accent);
+            background: rgba(212, 175, 55, 0.15);
+            color: var(--gold-accent);
+        }
+
+        .table-container {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            overflow-x: auto;
+        }
+
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th {
+            padding: 18px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            user-select: none;
+            transition: color 0.2s ease;
+        }
+        th:hover { color: var(--gold-accent); background: rgba(255,255,255,0.02); }
+        th .sort-icon { display: inline-block; margin-left: 6px; font-size: 11px; opacity: 0.5; }
+        th.sorted .sort-icon { opacity: 1; color: var(--gold-accent); }
+
+        td { padding: 18px; font-size: 15px; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+        tr:hover { background: rgba(255, 255, 255, 0.03); }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge-superb { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #10b981; }
+        .badge-great  { background: rgba(6, 182, 212, 0.2); color: #38bdf8; border: 1px solid #06b6d4; }
+        .badge-fair   { background: rgba(212, 175, 55, 0.2); color: #fbbf24; border: 1px solid #d4af37; }
+        .badge-over   { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; border: 1px solid #64748b; }
+        .badge-risk   { background: rgba(244, 63, 94, 0.2); color: #f87171; border: 1px solid #f43f5e; }
+
+        .badge-grail  { background: linear-gradient(135deg, rgba(212, 175, 55, 0.3), rgba(255, 215, 0, 0.15)); color: #ffd700; border: 1px solid #d4af37; font-weight: 700; }
+        .badge-icon   { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid #0284c7; }
+
+        .score-bar-bg { width: 80px; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; display: inline-block; vertical-align: middle; margin-left: 8px; }
+        .score-bar-fill { height: 100%; background: var(--emerald-green); }
+
+        .btn-link {
+            padding: 8px 14px;
+            background: linear-gradient(135deg, var(--gold-accent), #b38f2a);
+            color: #000;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 13px;
+            border-radius: 8px;
+            transition: transform 0.2s ease;
+            display: inline-block;
+        }
+        .btn-link:hover { transform: translateY(-2px); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-title">
+                <span class="crown-icon">♛</span>
+                <div>
+                    <h1>Rolex Market Watch Scraper & Quality Intelligence</h1>
+                    <div class="subtitle">Scraped Luxury Feed • Watch Quality Score & Authenticity Engine Active</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-label">Verified Listings</div>
+                <div class="metric-value">38</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Average Market Price</div>
+                <div class="metric-value">$14019</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Lowest Authentic Target</div>
+                <div class="metric-value">$5850</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Top Value Target</div>
+                <div class="metric-value" style="font-size: 18px; margin-top: 14px;">Day-Date 40 Everose Gold Olive Green Dial</div>
+            </div>
+        </div>
+
+        <div class="search-container">
+            <input type="text" id="searchInput" onkeyup="filterTable()" class="search-bar" placeholder="Search by model, reference number (e.g. 116500LN, Daytona, 14270), or platform...">
+            
+            <div class="sort-btn-group">
+                <button class="sort-btn active" onclick="sortByField('watchscore', false)" title="Sort by Best Watch Quality Rating">🏆 Watch Score (Best First)</button>
+                <button class="sort-btn" onclick="sortByField('savings', false)" title="Sort Highest Savings Deal First">💎 Deal Amount (Savings)</button>
+                <button class="sort-btn" onclick="sortByField('price', true)" title="Sort Lowest Price First">💰 Price: Low → High</button>
+                <button class="sort-btn" onclick="sortByField('score', false)" title="Sort Highest Authenticity First">🛡️ Authenticity Score</button>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table id="dealsTable">
+                <thead>
+                    <tr>
+                        <th onclick="sortTableByAttr('watchscore', 'num')" id="th-watchscore" class="sorted">Watch Score / Rating <span class="sort-icon">▼</span></th>
+                        <th onclick="sortTableByAttr('model', 'str')" id="th-model">Model Name <span class="sort-icon">⇅</span></th>
+                        <th onclick="sortTableByAttr('ref', 'str')" id="th-ref">Ref # <span class="sort-icon">⇅</span></th>
+                        <th onclick="sortTableByAttr('price', 'num')" id="th-price">Listed Price <span class="sort-icon">⇅</span></th>
+                        <th onclick="sortTableByAttr('market', 'num')" id="th-market">Est Market Value <span class="sort-icon">⇅</span></th>
+                        <th onclick="sortTableByAttr('savings', 'num')" id="th-savings">Deal Amount (Savings) <span class="sort-icon">⇅</span></th>
+                        <th onclick="sortTableByAttr('rating', 'num')" id="th-rating">Deal Rating <span class="sort-icon">⇅</span></th>
+                        <th onclick="sortTableByAttr('score', 'num')" id="th-score">Authenticity <span class="sort-icon">⇅</span></th>
+                        <th>Box & Papers</th>
+                        <th onclick="sortTableByAttr('platform', 'str')" id="th-platform">Platform / Seller <span class="sort-icon">⇅</span></th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"><tr data-watchscore="96" data-price="17200" data-market="19800" data-savings="2600" data-score="100" data-rating="5" data-model="GMT-Master II 'Pepsi' Jubilee Bracelet" data-ref="126710BLRO" data-platform="Chrono24 (Buyer Protection)"><td><strong style="font-size:16px; color:#d4af37;">96.0</strong>/100<br><span class="badge badge-grail" style="margin-top:4px;">S-Tier Grail (Masterpiece)</span></td><td><strong>GMT-Master II 'Pepsi' Jubilee Bracelet</strong><br><small style="color:#94a3b8;">Cond: Unworn / New (2022)</small></td><td><code>126710BLRO</code></td><td><strong style="color:#d4af37;">$17200</strong></td><td>$19800</td><td><span style="color:#34d399;">+$2600</span></td><td><span class="badge badge-superb">SUPERB DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>Chrono24 (Buyer Protection)<br><small style="color:#94a3b8;">Monaco Luxury Timepieces (4.8★)</small></td><td><a href="https://www.chrono24.com/rolex/ref-126710blro.htm" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="96" data-price="39950" data-market="44500" data-savings="4550" data-score="100" data-rating="4" data-model="Day-Date 40 Everose Gold Olive Green Dial" data-ref="228235" data-platform="WatchBox"><td><strong style="font-size:16px; color:#d4af37;">96.0</strong>/100<br><span class="badge badge-grail" style="margin-top:4px;">S-Tier Grail (Masterpiece)</span></td><td><strong>Day-Date 40 Everose Gold Olive Green Dial</strong><br><small style="color:#94a3b8;">Cond: Unworn / New (2021)</small></td><td><code>228235</code></td><td><strong style="color:#d4af37;">$39950</strong></td><td>$44500</td><td><span style="color:#34d399;">+$4550</span></td><td><span class="badge badge-great">GREAT DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>WatchBox<br><small style="color:#94a3b8;">WatchBox Global Vault (4.9★)</small></td><td><a href="https://www.thewatchbox.com/rolex/day-date/" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="95" data-price="23900" data-market="27500" data-savings="3600" data-score="100" data-rating="5" data-model="Daytona Stainless Steel White 'Panda' Dial" data-ref="116500LN" data-platform="Chrono24 (Buyer Protection)"><td><strong style="font-size:16px; color:#d4af37;">95.0</strong>/100<br><span class="badge badge-grail" style="margin-top:4px;">S-Tier Grail (Masterpiece)</span></td><td><strong>Daytona Stainless Steel White 'Panda' Dial</strong><br><small style="color:#94a3b8;">Cond: Mint (2021)</small></td><td><code>116500LN</code></td><td><strong style="color:#d4af37;">$23900</strong></td><td>$27500</td><td><span style="color:#34d399;">+$3600</span></td><td><span class="badge badge-superb">SUPERB DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>Chrono24 (Buyer Protection)<br><small style="color:#94a3b8;">Swiss Watch Expo (4.9★)</small></td><td><a href="https://www.chrono24.com/rolex/ref-116500ln.htm" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="95" data-price="13500" data-market="15200" data-savings="1700" data-score="100" data-rating="4" data-model="Submariner Date 50th Anniversary 'Kermit'" data-ref="16610LV" data-platform="WatchBox"><td><strong style="font-size:16px; color:#d4af37;">95.0</strong>/100<br><span class="badge badge-grail" style="margin-top:4px;">S-Tier Grail (Masterpiece)</span></td><td><strong>Submariner Date 50th Anniversary 'Kermit'</strong><br><small style="color:#94a3b8;">Cond: Mint (2007)</small></td><td><code>16610LV</code></td><td><strong style="color:#d4af37;">$13500</strong></td><td>$15200</td><td><span style="color:#34d399;">+$1700</span></td><td><span class="badge badge-great">GREAT DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>WatchBox<br><small style="color:#94a3b8;">WatchBox Global Vault (4.9★)</small></td><td><a href="https://www.thewatchbox.com/rolex/submariner/" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="95" data-price="36500" data-market="41000" data-savings="4500" data-score="100" data-rating="4" data-model="Day-Date 40 Yellow Gold Champagne Dial" data-ref="228238" data-platform="WatchBox"><td><strong style="font-size:16px; color:#d4af37;">95.0</strong>/100<br><span class="badge badge-grail" style="margin-top:4px;">S-Tier Grail (Masterpiece)</span></td><td><strong>Day-Date 40 Yellow Gold Champagne Dial</strong><br><small style="color:#94a3b8;">Cond: Mint (2019)</small></td><td><code>228238</code></td><td><strong style="color:#d4af37;">$36500</strong></td><td>$41000</td><td><span style="color:#34d399;">+$4500</span></td><td><span class="badge badge-great">GREAT DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>WatchBox<br><small style="color:#94a3b8;">WatchBox Global Vault (4.9★)</small></td><td><a href="https://www.thewatchbox.com/rolex/day-date/" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="95" data-price="13900" data-market="15500" data-savings="1600" data-score="100" data-rating="4" data-model="Submariner Date 'Starbucks' Green Bezel" data-ref="126610LV" data-platform="Bob's Watches"><td><strong style="font-size:16px; color:#d4af37;">95.0</strong>/100<br><span class="badge badge-grail" style="margin-top:4px;">S-Tier Grail (Masterpiece)</span></td><td><strong>Submariner Date 'Starbucks' Green Bezel</strong><br><small style="color:#94a3b8;">Cond: Mint (2023)</small></td><td><code>126610LV</code></td><td><strong style="color:#d4af37;">$13900</strong></td><td>$15500</td><td><span style="color:#34d399;">+$1600</span></td><td><span class="badge badge-great">GREAT DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>Bob's Watches<br><small style="color:#94a3b8;">Bob's Watches Direct (5★)</small></td><td><a href="https://www.bobswatches.com/rolex-submariner-126610lv.html" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="95" data-price="18400" data-market="20500" data-savings="2100" data-score="100" data-rating="4" data-model="Sky-Dweller Blue Dial Steel & White Gold" data-ref="326934" data-platform="Chrono24 (Buyer Protection)"><td><strong style="font-size:16px; color:#d4af37;">95.0</strong>/100<br><span class="badge badge-grail" style="margin-top:4px;">S-Tier Grail (Masterpiece)</span></td><td><strong>Sky-Dweller Blue Dial Steel & White Gold</strong><br><small style="color:#94a3b8;">Cond: Mint (2022)</small></td><td><code>326934</code></td><td><strong style="color:#d4af37;">$18400</strong></td><td>$20500</td><td><span style="color:#34d399;">+$2100</span></td><td><span class="badge badge-great">GREAT DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>Chrono24 (Buyer Protection)<br><small style="color:#94a3b8;">Mayors Jewelers (4.9★)</small></td><td><a href="https://www.chrono24.com/rolex/ref-326934.htm" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="91" data-price="6500" data-market="7800" data-savings="1300" data-score="100" data-rating="5" data-model="Explorer 36 Black Tritium Dial Vintage" data-ref="14270" data-platform="eBay (Authenticity Guarantee)"><td><strong style="font-size:16px; color:#d4af37;">91.0</strong>/100<br><span class="badge badge-grail" style="margin-top:4px;">S-Tier Grail (Masterpiece)</span></td><td><strong>Explorer 36 Black Tritium Dial Vintage</strong><br><small style="color:#94a3b8;">Cond: Good (1994)</small></td><td><code>14270</code></td><td><strong style="color:#d4af37;">$6500</strong></td><td>$7800</td><td><span style="color:#34d399;">+$1300</span></td><td><span class="badge badge-superb">SUPERB DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>eBay (Authenticity Guarantee)<br><small style="color:#94a3b8;">VintageRolexCollector (4.9★)</small></td><td><a href="https://www.ebay.com/sch/i.html?_nkw=Rolex+14270+Authenticity+Guarantee" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="91" data-price="11400" data-market="13500" data-savings="2100" data-score="100" data-rating="5" data-model="Submariner Date 40mm Ceramic 116610LN Full Kit" data-ref="116610LN" data-platform="eBay (Authenticity Guarantee)"><td><strong style="font-size:16px; color:#d4af37;">91.0</strong>/100<br><span class="badge badge-grail" style="margin-top:4px;">S-Tier Grail (Masterpiece)</span></td><td><strong>Submariner Date 40mm Ceramic 116610LN Full Kit</strong><br><small style="color:#94a3b8;">Cond: Good (2017)</small></td><td><code>116610LN</code></td><td><strong style="color:#d4af37;">$11400</strong></td><td>$13500</td><td><span style="color:#34d399;">+$2100</span></td><td><span class="badge badge-superb">SUPERB DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>eBay (Authenticity Guarantee)<br><small style="color:#94a3b8;">CrownAndCaliber_Deals (4.9★)</small></td><td><a href="https://www.ebay.com/sch/i.html?_nkw=Rolex+116610LN+Authenticity+Guarantee" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="91" data-price="11200" data-market="12500" data-savings="1300" data-score="100" data-rating="4" data-model="Datejust 41 Fluted Bezel Blue Dial Jubilee" data-ref="126334" data-platform="Chrono24 (Buyer Protection)"><td><strong style="font-size:16px; color:#d4af37;">91.0</strong>/100<br><span class="badge badge-grail" style="margin-top:4px;">S-Tier Grail (Masterpiece)</span></td><td><strong>Datejust 41 Fluted Bezel Blue Dial Jubilee</strong><br><small style="color:#94a3b8;">Cond: Unworn / New (2023)</small></td><td><code>126334</code></td><td><strong style="color:#d4af37;">$11200</strong></td><td>$12500</td><td><span style="color:#34d399;">+$1300</span></td><td><span class="badge badge-great">GREAT DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>Chrono24 (Buyer Protection)<br><small style="color:#94a3b8;">Bachendorf Watch Co (4.7★)</small></td><td><a href="https://www.chrono24.com/rolex/ref-126334.htm" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="90" data-price="11800" data-market="13200" data-savings="1400" data-score="100" data-rating="4" data-model="Yacht-Master 40 Rhodium Dial Platinum Bezel" data-ref="126622" data-platform="Bob's Watches"><td><strong style="font-size:16px; color:#d4af37;">90.0</strong>/100<br><span class="badge badge-grail" style="margin-top:4px;">S-Tier Grail (Masterpiece)</span></td><td><strong>Yacht-Master 40 Rhodium Dial Platinum Bezel</strong><br><small style="color:#94a3b8;">Cond: Mint (2020)</small></td><td><code>126622</code></td><td><strong style="color:#d4af37;">$11800</strong></td><td>$13200</td><td><span style="color:#34d399;">+$1400</span></td><td><span class="badge badge-great">GREAT DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>Bob's Watches<br><small style="color:#94a3b8;">Bob's Watches Direct (5★)</small></td><td><a href="https://www.bobswatches.com/rolex-yacht-master-126622.html" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="90" data-price="14950" data-market="16500" data-savings="1550" data-score="100" data-rating="4" data-model="GMT-Master II 'Batman' Oyster Bracelet" data-ref="126710BLNR" data-platform="WatchBox"><td><strong style="font-size:16px; color:#d4af37;">90.0</strong>/100<br><span class="badge badge-grail" style="margin-top:4px;">S-Tier Grail (Masterpiece)</span></td><td><strong>GMT-Master II 'Batman' Oyster Bracelet</strong><br><small style="color:#94a3b8;">Cond: Excellent (2020)</small></td><td><code>126710BLNR</code></td><td><strong style="color:#d4af37;">$14950</strong></td><td>$16500</td><td><span style="color:#34d399;">+$1550</span></td><td><span class="badge badge-great">GREAT DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>WatchBox<br><small style="color:#94a3b8;">WatchBox Global Vault (4.9★)</small></td><td><a href="https://www.thewatchbox.com/rolex/gmt-master-ii/" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="89" data-price="10950" data-market="12800" data-savings="1850" data-score="100" data-rating="5" data-model="Sea-Dweller 43mm Single Red Dial" data-ref="126600" data-platform="Bob's Watches"><td><strong style="font-size:16px; color:#d4af37;">89.0</strong>/100<br><span class="badge badge-icon" style="margin-top:4px;">A-Tier Premium Icon</span></td><td><strong>Sea-Dweller 43mm Single Red Dial</strong><br><small style="color:#94a3b8;">Cond: Excellent (2021)</small></td><td><code>126600</code></td><td><strong style="color:#d4af37;">$10950</strong></td><td>$12800</td><td><span style="color:#34d399;">+$1850</span></td><td><span class="badge badge-superb">SUPERB DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>Bob's Watches<br><small style="color:#94a3b8;">Bob's Watches Direct (5★)</small></td><td><a href="https://www.bobswatches.com/rolex-sea-dweller-126600.html" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="89" data-price="7250" data-market="8200" data-savings="950" data-score="100" data-rating="4" data-model="Explorer I 36mm Stainless Steel" data-ref="124270" data-platform="Bob's Watches"><td><strong style="font-size:16px; color:#d4af37;">89.0</strong>/100<br><span class="badge badge-icon" style="margin-top:4px;">A-Tier Premium Icon</span></td><td><strong>Explorer I 36mm Stainless Steel</strong><br><small style="color:#94a3b8;">Cond: Excellent (2021)</small></td><td><code>124270</code></td><td><strong style="color:#d4af37;">$7250</strong></td><td>$8200</td><td><span style="color:#34d399;">+$950</span></td><td><span class="badge badge-great">GREAT DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>Bob's Watches<br><small style="color:#94a3b8;">Bob's Watches Direct (5★)</small></td><td><a href="https://www.bobswatches.com/rolex-explorer-124270.html" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="89" data-price="11950" data-market="13500" data-savings="1550" data-score="100" data-rating="4" data-model="Submariner Date 40mm Black Ceramic" data-ref="116610LN" data-platform="Chrono24 (Buyer Protection)"><td><strong style="font-size:16px; color:#d4af37;">89.0</strong>/100<br><span class="badge badge-icon" style="margin-top:4px;">A-Tier Premium Icon</span></td><td><strong>Submariner Date 40mm Black Ceramic</strong><br><small style="color:#94a3b8;">Cond: Excellent (2018)</small></td><td><code>116610LN</code></td><td><strong style="color:#d4af37;">$11950</strong></td><td>$13500</td><td><span style="color:#34d399;">+$1550</span></td><td><span class="badge badge-great">GREAT DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>Chrono24 (Buyer Protection)<br><small style="color:#94a3b8;">WatchBox Certified (4.9★)</small></td><td><a href="https://www.chrono24.com/rolex/ref-116610ln.htm" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="89" data-price="6995" data-market="7800" data-savings="805" data-score="100" data-rating="4" data-model="Used Rolex Explorer 36 Black Arabic Dial" data-ref="14270" data-platform="Bob's Watches"><td><strong style="font-size:16px; color:#d4af37;">89.0</strong>/100<br><span class="badge badge-icon" style="margin-top:4px;">A-Tier Premium Icon</span></td><td><strong>Used Rolex Explorer 36 Black Arabic Dial</strong><br><small style="color:#94a3b8;">Cond: Excellent (1998)</small></td><td><code>14270</code></td><td><strong style="color:#d4af37;">$6995</strong></td><td>$7800</td><td><span style="color:#34d399;">+$805</span></td><td><span class="badge badge-great">GREAT DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>Bob's Watches<br><small style="color:#94a3b8;">Bob's Watches Direct (5★)</small></td><td><a href="https://www.bobswatches.com/rolex-explorer-14270.html" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="87" data-price="9950" data-market="11500" data-savings="1550" data-score="100" data-rating="5" data-model="Submariner No Date 40mm Ceramic" data-ref="114060" data-platform="Chrono24 (Buyer Protection)"><td><strong style="font-size:16px; color:#d4af37;">87.0</strong>/100<br><span class="badge badge-icon" style="margin-top:4px;">A-Tier Premium Icon</span></td><td><strong>Submariner No Date 40mm Ceramic</strong><br><small style="color:#94a3b8;">Cond: Good (2016)</small></td><td><code>114060</code></td><td><strong style="color:#d4af37;">$9950</strong></td><td>$11500</td><td><span style="color:#34d399;">+$1550</span></td><td><span class="badge badge-superb">SUPERB DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>Chrono24 (Buyer Protection)<br><small style="color:#94a3b8;">ChronoNation Deals (4.8★)</small></td><td><a href="https://www.chrono24.com/rolex/ref-114060.htm" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="86" data-price="11250" data-market="12200" data-savings="950" data-score="100" data-rating="4" data-model="Submariner No Date 41mm Ceramic" data-ref="124060" data-platform="Bob's Watches"><td><strong style="font-size:16px; color:#d4af37;">86.0</strong>/100<br><span class="badge badge-icon" style="margin-top:4px;">A-Tier Premium Icon</span></td><td><strong>Submariner No Date 41mm Ceramic</strong><br><small style="color:#94a3b8;">Cond: Mint (2022)</small></td><td><code>124060</code></td><td><strong style="color:#d4af37;">$11250</strong></td><td>$12200</td><td><span style="color:#34d399;">+$950</span></td><td><span class="badge badge-great">GREAT DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>Bob's Watches<br><small style="color:#94a3b8;">Bob's Watches Direct (5★)</small></td><td><a href="https://www.bobswatches.com/rolex-submariner-124060.html" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="85" data-price="12850" data-market="14200" data-savings="1350" data-score="100" data-rating="4" data-model="Submariner Date 41mm Black Bezel" data-ref="126610LN" data-platform="Bob's Watches"><td><strong style="font-size:16px; color:#d4af37;">85.0</strong>/100<br><span class="badge badge-icon" style="margin-top:4px;">A-Tier Premium Icon</span></td><td><strong>Submariner Date 41mm Black Bezel</strong><br><small style="color:#94a3b8;">Cond: Excellent (2022)</small></td><td><code>126610LN</code></td><td><strong style="color:#d4af37;">$12850</strong></td><td>$14200</td><td><span style="color:#34d399;">+$1350</span></td><td><span class="badge badge-great">GREAT DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>Bob's Watches<br><small style="color:#94a3b8;">Bob's Watches Direct (5★)</small></td><td><a href="https://www.bobswatches.com/rolex-submariner-126610ln.html" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="84" data-price="6450" data-market="7500" data-savings="1050" data-score="100" data-rating="5" data-model="Air-King 40mm Stainless Steel" data-ref="116900" data-platform="Bob's Watches"><td><strong style="font-size:16px; color:#d4af37;">84.0</strong>/100<br><span class="badge badge-icon" style="margin-top:4px;">A-Tier Premium Icon</span></td><td><strong>Air-King 40mm Stainless Steel</strong><br><small style="color:#94a3b8;">Cond: Excellent (2019)</small></td><td><code>116900</code></td><td><strong style="color:#d4af37;">$6450</strong></td><td>$7500</td><td><span style="color:#34d399;">+$1050</span></td><td><span class="badge badge-superb">SUPERB DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>Bob's Watches<br><small style="color:#94a3b8;">Bob's Watches Direct (5★)</small></td><td><a href="https://www.bobswatches.com/rolex-air-king-116900.html" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="84" data-price="5950" data-market="6800" data-savings="850" data-score="100" data-rating="5" data-model="Oyster Perpetual 36 Bright Blue Dial" data-ref="126000" data-platform="Chrono24 (Buyer Protection)"><td><strong style="font-size:16px; color:#d4af37;">84.0</strong>/100<br><span class="badge badge-icon" style="margin-top:4px;">A-Tier Premium Icon</span></td><td><strong>Oyster Perpetual 36 Bright Blue Dial</strong><br><small style="color:#94a3b8;">Cond: Excellent (2021)</small></td><td><code>126000</code></td><td><strong style="color:#d4af37;">$5950</strong></td><td>$6800</td><td><span style="color:#34d399;">+$850</span></td><td><span class="badge badge-superb">SUPERB DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>Chrono24 (Buyer Protection)<br><small style="color:#94a3b8;">European Watch Co (4.9★)</small></td><td><a href="https://www.chrono24.com/rolex/ref-126000.htm" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="82" data-price="5850" data-market="6800" data-savings="950" data-score="100" data-rating="5" data-model="Datejust 36 Two-Tone 18k Yellow Gold / Steel" data-ref="16233" data-platform="eBay (Authenticity Guarantee)"><td><strong style="font-size:16px; color:#d4af37;">82.0</strong>/100<br><span class="badge badge-icon" style="margin-top:4px;">A-Tier Premium Icon</span></td><td><strong>Datejust 36 Two-Tone 18k Yellow Gold / Steel</strong><br><small style="color:#94a3b8;">Cond: Good (1996)</small></td><td><code>16233</code></td><td><strong style="color:#d4af37;">$5850</strong></td><td>$6800</td><td><span style="color:#34d399;">+$950</span></td><td><span class="badge badge-superb">SUPERB DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>eBay (Authenticity Guarantee)<br><small style="color:#94a3b8;">JewelersGuild_US (4.9★)</small></td><td><a href="https://www.ebay.com/sch/i.html?_nkw=Rolex+16233+Authenticity+Guarantee" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="82" data-price="7450" data-market="8400" data-savings="950" data-score="100" data-rating="4" data-model="Explorer II 40mm Neo-Vintage Polar White Dial" data-ref="16570" data-platform="eBay (Authenticity Guarantee)"><td><strong style="font-size:16px; color:#d4af37;">82.0</strong>/100<br><span class="badge badge-icon" style="margin-top:4px;">A-Tier Premium Icon</span></td><td><strong>Explorer II 40mm Neo-Vintage Polar White Dial</strong><br><small style="color:#94a3b8;">Cond: Good (2002)</small></td><td><code>16570</code></td><td><strong style="color:#d4af37;">$7450</strong></td><td>$8400</td><td><span style="color:#34d399;">+$950</span></td><td><span class="badge badge-great">GREAT DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>eBay (Authenticity Guarantee)<br><small style="color:#94a3b8;">SwissTime Vault (4.9★)</small></td><td><a href="https://www.ebay.com/sch/i.html?_nkw=Rolex+16570+Authenticity+Guarantee" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="82" data-price="7650" data-market="8400" data-savings="750" data-score="100" data-rating="4" data-model="Air-King 40mm New Generation Crown Guard" data-ref="126900" data-platform="Bob's Watches"><td><strong style="font-size:16px; color:#d4af37;">82.0</strong>/100<br><span class="badge badge-icon" style="margin-top:4px;">A-Tier Premium Icon</span></td><td><strong>Air-King 40mm New Generation Crown Guard</strong><br><small style="color:#94a3b8;">Cond: Unworn / New (2023)</small></td><td><code>126900</code></td><td><strong style="color:#d4af37;">$7650</strong></td><td>$8400</td><td><span style="color:#34d399;">+$750</span></td><td><span class="badge badge-great">GREAT DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>Bob's Watches<br><small style="color:#94a3b8;">Bob's Watches Direct (5★)</small></td><td><a href="https://www.bobswatches.com/rolex-air-king-126900.html" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="81" data-price="16500" data-market="18500" data-savings="2000" data-score="100" data-rating="4" data-model="GMT-Master II 'Sprite' Left-Handed Jubilee" data-ref="126720VTNR" data-platform="Chrono24 (Buyer Protection)"><td><strong style="font-size:16px; color:#d4af37;">81.0</strong>/100<br><span class="badge badge-icon" style="margin-top:4px;">A-Tier Premium Icon</span></td><td><strong>GMT-Master II 'Sprite' Left-Handed Jubilee</strong><br><small style="color:#94a3b8;">Cond: Unworn / New (2023)</small></td><td><code>126720VTNR</code></td><td><strong style="color:#d4af37;">$16500</strong></td><td>$18500</td><td><span style="color:#34d399;">+$2000</span></td><td><span class="badge badge-great">GREAT DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>Chrono24 (Buyer Protection)<br><small style="color:#94a3b8;">Geneva Time Gallery (5★)</small></td><td><a href="https://www.chrono24.com/rolex/ref-126720vtnr.htm" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="81" data-price="9450" data-market="10500" data-savings="1050" data-score="100" data-rating="4" data-model="Explorer II 42mm Polar White Dial" data-ref="226570" data-platform="Chrono24 (Buyer Protection)"><td><strong style="font-size:16px; color:#d4af37;">81.0</strong>/100<br><span class="badge badge-icon" style="margin-top:4px;">A-Tier Premium Icon</span></td><td><strong>Explorer II 42mm Polar White Dial</strong><br><small style="color:#94a3b8;">Cond: Unworn / New (2022)</small></td><td><code>226570</code></td><td><strong style="color:#d4af37;">$9450</strong></td><td>$10500</td><td><span style="color:#34d399;">+$1050</span></td><td><span class="badge badge-great">GREAT DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>Chrono24 (Buyer Protection)<br><small style="color:#94a3b8;">PrecisionWatches (4.8★)</small></td><td><a href="https://www.chrono24.com/rolex/ref-226570.htm" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="80" data-price="12900" data-market="14500" data-savings="1600" data-score="100" data-rating="4" data-model="Deepsea 44mm James Cameron D-Blue Dial" data-ref="136660" data-platform="WatchBox"><td><strong style="font-size:16px; color:#d4af37;">80.0</strong>/100<br><span class="badge badge-icon" style="margin-top:4px;">A-Tier Premium Icon</span></td><td><strong>Deepsea 44mm James Cameron D-Blue Dial</strong><br><small style="color:#94a3b8;">Cond: Mint (2022)</small></td><td><code>136660</code></td><td><strong style="color:#d4af37;">$12900</strong></td><td>$14500</td><td><span style="color:#34d399;">+$1600</span></td><td><span class="badge badge-great">GREAT DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>WatchBox<br><small style="color:#94a3b8;">WatchBox Global Vault (4.9★)</small></td><td><a href="https://www.thewatchbox.com/rolex/sea-dweller/" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="80" data-price="9850" data-market="10800" data-savings="950" data-score="100" data-rating="4" data-model="Milgauss Z-Blue Dial Green Sapphire" data-ref="116400GV" data-platform="WatchBox"><td><strong style="font-size:16px; color:#d4af37;">80.0</strong>/100<br><span class="badge badge-icon" style="margin-top:4px;">A-Tier Premium Icon</span></td><td><strong>Milgauss Z-Blue Dial Green Sapphire</strong><br><small style="color:#94a3b8;">Cond: Excellent (2018)</small></td><td><code>116400GV</code></td><td><strong style="color:#d4af37;">$9850</strong></td><td>$10800</td><td><span style="color:#34d399;">+$950</span></td><td><span class="badge badge-great">GREAT DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>WatchBox<br><small style="color:#94a3b8;">WatchBox Global Vault (4.9★)</small></td><td><a href="https://www.thewatchbox.com/rolex/milgauss/" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="77" data-price="12900" data-market="14500" data-savings="1600" data-score="100" data-rating="4" data-model="Vintage Submariner No-Date Matte Dial" data-ref="5513" data-platform="eBay (Authenticity Guarantee)"><td><strong style="font-size:16px; color:#d4af37;">77.0</strong>/100<br><span class="badge badge-great" style="margin-top:4px;">B-Tier Great Value</span></td><td><strong>Vintage Submariner No-Date Matte Dial</strong><br><small style="color:#94a3b8;">Cond: Fair (1978)</small></td><td><code>5513</code></td><td><strong style="color:#d4af37;">$12900</strong></td><td>$14500</td><td><span style="color:#34d399;">+$1600</span></td><td><span class="badge badge-great">GREAT DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>eBay (Authenticity Guarantee)<br><small style="color:#94a3b8;">HeritageHorology (5★)</small></td><td><a href="https://www.ebay.com/sch/i.html?_nkw=Rolex+5513+Authenticity+Guarantee" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="77" data-price="9400" data-market="10200" data-savings="800" data-score="100" data-rating="4" data-model="Datejust 36 Fluted Bezel Mint Green Dial" data-ref="126234" data-platform="Chrono24 (Buyer Protection)"><td><strong style="font-size:16px; color:#d4af37;">77.0</strong>/100<br><span class="badge badge-great" style="margin-top:4px;">B-Tier Great Value</span></td><td><strong>Datejust 36 Fluted Bezel Mint Green Dial</strong><br><small style="color:#94a3b8;">Cond: Unworn / New (2023)</small></td><td><code>126234</code></td><td><strong style="color:#d4af37;">$9400</strong></td><td>$10200</td><td><span style="color:#34d399;">+$800</span></td><td><span class="badge badge-great">GREAT DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>Chrono24 (Buyer Protection)<br><small style="color:#94a3b8;">GenevaLuxe (4.9★)</small></td><td><a href="https://www.chrono24.com/rolex/ref-126234.htm" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="76" data-price="38900" data-market="42000" data-savings="3100" data-score="100" data-rating="4" data-model="Daytona 18k Yellow Gold Green Dial John Mayer" data-ref="116508" data-platform="Chrono24 (Buyer Protection)"><td><strong style="font-size:16px; color:#d4af37;">76.0</strong>/100<br><span class="badge badge-great" style="margin-top:4px;">B-Tier Great Value</span></td><td><strong>Daytona 18k Yellow Gold Green Dial John Mayer</strong><br><small style="color:#94a3b8;">Cond: Mint (2020)</small></td><td><code>116508</code></td><td><strong style="color:#d4af37;">$38900</strong></td><td>$42000</td><td><span style="color:#34d399;">+$3100</span></td><td><span class="badge badge-great">GREAT DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>Chrono24 (Buyer Protection)<br><small style="color:#94a3b8;">VipWatchClub (5★)</small></td><td><a href="https://www.chrono24.com/rolex/ref-116508.htm" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="75" data-price="25900" data-market="28500" data-savings="2600" data-score="100" data-rating="4" data-model="Yacht-Master 42 18k White Gold Oysterflex" data-ref="226659" data-platform="WatchBox"><td><strong style="font-size:16px; color:#d4af37;">75.0</strong>/100<br><span class="badge badge-great" style="margin-top:4px;">B-Tier Great Value</span></td><td><strong>Yacht-Master 42 18k White Gold Oysterflex</strong><br><small style="color:#94a3b8;">Cond: Excellent (2021)</small></td><td><code>226659</code></td><td><strong style="color:#d4af37;">$25900</strong></td><td>$28500</td><td><span style="color:#34d399;">+$2600</span></td><td><span class="badge badge-great">GREAT DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>WatchBox<br><small style="color:#94a3b8;">WatchBox Global Vault (4.9★)</small></td><td><a href="https://www.thewatchbox.com/rolex/yacht-master/" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="75" data-price="6950" data-market="7600" data-savings="650" data-score="100" data-rating="4" data-model="Datejust 36 Smooth Bezel Oyster Bracelet" data-ref="126200" data-platform="Bob's Watches"><td><strong style="font-size:16px; color:#d4af37;">75.0</strong>/100<br><span class="badge badge-great" style="margin-top:4px;">B-Tier Great Value</span></td><td><strong>Datejust 36 Smooth Bezel Oyster Bracelet</strong><br><small style="color:#94a3b8;">Cond: Excellent (2020)</small></td><td><code>126200</code></td><td><strong style="color:#d4af37;">$6950</strong></td><td>$7600</td><td><span style="color:#34d399;">+$650</span></td><td><span class="badge badge-great">GREAT DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>Bob's Watches<br><small style="color:#94a3b8;">Bob's Watches Direct (5★)</small></td><td><a href="https://www.bobswatches.com/rolex-datejust-126200.html" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="75" data-price="17950" data-market="19500" data-savings="1550" data-score="100" data-rating="4" data-model="Daytona 116520 Stainless Steel Black Dial" data-ref="116520" data-platform="Bob's Watches"><td><strong style="font-size:16px; color:#d4af37;">75.0</strong>/100<br><span class="badge badge-great" style="margin-top:4px;">B-Tier Great Value</span></td><td><strong>Daytona 116520 Stainless Steel Black Dial</strong><br><small style="color:#94a3b8;">Cond: Excellent (2012)</small></td><td><code>116520</code></td><td><strong style="color:#d4af37;">$17950</strong></td><td>$19500</td><td><span style="color:#34d399;">+$1550</span></td><td><span class="badge badge-great">GREAT DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>Bob's Watches<br><small style="color:#94a3b8;">Bob's Watches Direct (5★)</small></td><td><a href="https://www.bobswatches.com/rolex-daytona-116520.html" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="75" data-price="6650" data-market="7200" data-savings="550" data-score="100" data-rating="4" data-model="Explorer I 36mm Black Dial Caliber 3130" data-ref="114270" data-platform="WatchBox"><td><strong style="font-size:16px; color:#d4af37;">75.0</strong>/100<br><span class="badge badge-great" style="margin-top:4px;">B-Tier Great Value</span></td><td><strong>Explorer I 36mm Black Dial Caliber 3130</strong><br><small style="color:#94a3b8;">Cond: Excellent (2006)</small></td><td><code>114270</code></td><td><strong style="color:#d4af37;">$6650</strong></td><td>$7200</td><td><span style="color:#34d399;">+$550</span></td><td><span class="badge badge-great">GREAT DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>WatchBox<br><small style="color:#94a3b8;">WatchBox Global Vault (4.9★)</small></td><td><a href="https://www.thewatchbox.com/rolex/explorer/" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="75" data-price="16900" data-market="18200" data-savings="1300" data-score="100" data-rating="4" data-model="GMT-Master II 'Root Beer' Two-Tone Everose" data-ref="126711CHNR" data-platform="Chrono24 (Buyer Protection)"><td><strong style="font-size:16px; color:#d4af37;">75.0</strong>/100<br><span class="badge badge-great" style="margin-top:4px;">B-Tier Great Value</span></td><td><strong>GMT-Master II 'Root Beer' Two-Tone Everose</strong><br><small style="color:#94a3b8;">Cond: Excellent (2021)</small></td><td><code>126711CHNR</code></td><td><strong style="color:#d4af37;">$16900</strong></td><td>$18200</td><td><span style="color:#34d399;">+$1300</span></td><td><span class="badge badge-great">GREAT DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>Chrono24 (Buyer Protection)<br><small style="color:#94a3b8;">TimepieceTrader (4.9★)</small></td><td><a href="https://www.chrono24.com/rolex/ref-126711chnr.htm" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="73" data-price="15800" data-market="17500" data-savings="1700" data-score="100" data-rating="4" data-model="Vintage Day-Date 36 18k Yellow Gold President" data-ref="18238" data-platform="eBay (Authenticity Guarantee)"><td><strong style="font-size:16px; color:#d4af37;">73.0</strong>/100<br><span class="badge badge-great" style="margin-top:4px;">B-Tier Great Value</span></td><td><strong>Vintage Day-Date 36 18k Yellow Gold President</strong><br><small style="color:#94a3b8;">Cond: Good (1991)</small></td><td><code>18238</code></td><td><strong style="color:#d4af37;">$15800</strong></td><td>$17500</td><td><span style="color:#34d399;">+$1700</span></td><td><span class="badge badge-great">GREAT DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>eBay (Authenticity Guarantee)<br><small style="color:#94a3b8;">EstateGoldJewelers (4.8★)</small></td><td><a href="https://www.ebay.com/sch/i.html?_nkw=Rolex+18238+Authenticity+Guarantee" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="73" data-price="8950" data-market="9800" data-savings="850" data-score="100" data-rating="4" data-model="Vintage Submariner Date Tritium Dial" data-ref="16610" data-platform="WatchBox"><td><strong style="font-size:16px; color:#d4af37;">73.0</strong>/100<br><span class="badge badge-great" style="margin-top:4px;">B-Tier Great Value</span></td><td><strong>Vintage Submariner Date Tritium Dial</strong><br><small style="color:#94a3b8;">Cond: Good (1995)</small></td><td><code>16610</code></td><td><strong style="color:#d4af37;">$8950</strong></td><td>$9800</td><td><span style="color:#34d399;">+$850</span></td><td><span class="badge badge-great">GREAT DEAL</span></td><td>100%<div class="score-bar-bg"><div class="score-bar-fill" style="width:100%;"></div></div></td><td>Full Set (Box & Papers)</td><td>WatchBox<br><small style="color:#94a3b8;">WatchBox Global Vault (4.9★)</small></td><td><a href="https://www.thewatchbox.com/rolex/submariner/" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+<tr data-watchscore="0" data-price="1200" data-market="27500" data-savings="26300" data-score="0" data-rating="1" data-model="Rolex Daytona 116500LN Stainless Steel White Dial Super Clone" data-ref="116500LN" data-platform="eBay (Peer Seller)"><td><strong style="font-size:16px; color:#d4af37;">0.0</strong>/100<br><span class="badge badge-fair" style="margin-top:4px;">FLAGGED / RISK</span></td><td><strong>Rolex Daytona 116500LN Stainless Steel White Dial Super Clone</strong><br><small style="color:#94a3b8;">Cond: Mint (2022)</small></td><td><code>116500LN</code></td><td><strong style="color:#d4af37;">$1200</strong></td><td>$27500</td><td><span style="color:#34d399;">+$26300</span></td><td><span class="badge badge-risk">SUSPICIOUS / RISK</span></td><td>0%<div class="score-bar-bg"><div class="score-bar-fill" style="width:0%;"></div></div></td><td>Watch Only</td><td>eBay (Peer Seller)<br><small style="color:#94a3b8;">NewSeller_99382 (2.1★)</small></td><td><a href="https://www.ebay.com/sch/i.html?_nkw=Rolex+116500LN" target="_blank" class="btn-link">View Direct Listing</a></td></tr>
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let currentSortAttr = 'watchscore';
+        let currentSortAsc = false;
+
+        function filterTable() {
+            var input = document.getElementById("searchInput");
+            var filter = input.value.toUpperCase();
+            var tbody = document.getElementById("tableBody");
+            var tr = tbody.getElementsByTagName("tr");
+
+            for (var i = 0; i < tr.length; i++) {
+                var textContent = tr[i].textContent || tr[i].innerText;
+                if (textContent.toUpperCase().indexOf(filter) > -1) {
+                    tr[i].style.display = "";
+                } else {
+                    tr[i].style.display = "none";
+                }
+            }
+        }
+
+        function sortTableByAttr(attrName, type) {
+            if (currentSortAttr === attrName) {
+                currentSortAsc = !currentSortAsc;
+            } else {
+                currentSortAttr = attrName;
+                currentSortAsc = (attrName === 'price') ? true : false;
+            }
+
+            executeSort(attrName, type, currentSortAsc);
+        }
+
+        function sortByField(attrName, asc) {
+            currentSortAttr = attrName;
+            currentSortAsc = asc;
+            executeSort(attrName, 'num', asc);
+            
+            var buttons = document.querySelectorAll(".sort-btn");
+            buttons.forEach(btn => btn.classList.remove("active"));
+            event.target.classList.add("active");
+        }
+
+        function executeSort(attrName, type, asc) {
+            var tbody = document.getElementById("tableBody");
+            var rows = Array.from(tbody.querySelectorAll("tr"));
+
+            rows.sort(function(a, b) {
+                var valA = a.getAttribute("data-" + attrName);
+                var valB = b.getAttribute("data-" + attrName);
+
+                if (type === 'num') {
+                    var numA = parseFloat(valA) || 0;
+                    var numB = parseFloat(valB) || 0;
+                    return asc ? (numA - numB) : (numB - numA);
+                } else {
+                    var strA = (valA || '').toUpperCase();
+                    var strB = (valB || '').toUpperCase();
+                    return asc ? strA.localeCompare(strB) : strB.localeCompare(strA);
+                }
+            });
+
+            var headers = document.querySelectorAll("th");
+            headers.forEach(h => {
+                h.classList.remove("sorted");
+                var icon = h.querySelector(".sort-icon");
+                if (icon) icon.textContent = "⇅";
+            });
+
+            var activeHeader = document.getElementById("th-" + attrName);
+            if (activeHeader) {
+                activeHeader.classList.add("sorted");
+                var icon = activeHeader.querySelector(".sort-icon");
+                if (icon) icon.textContent = asc ? "▲" : "▼";
+            }
+
+            rows.forEach(row => tbody.appendChild(row));
+        }
+    </script>
+</body>
+</html>
