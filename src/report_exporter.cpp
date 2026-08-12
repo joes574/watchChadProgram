@@ -9,16 +9,16 @@ namespace rolex {
 ReportExporter::ReportExporter() {}
 
 void ReportExporter::printTerminalReport(const std::vector<WatchItem>& listings, const MarketSummary& summary) const {
-    std::cout << "\n==========================================================================================================" << std::endl;
-    std::cout << "                                ROLEX AUTHENTIC WATCH DEALS & PRICE ENGINE                                " << std::endl;
-    std::cout << "==========================================================================================================" << std::endl;
+    std::cout << "\n========================================================================================================================" << std::endl;
+    std::cout << "                                ROLEX AUTHENTIC WATCH DEALS & QUALITY RATING ENGINE                                     " << std::endl;
+    std::cout << "========================================================================================================================" << std::endl;
     std::cout << " Total Scraped: " << summary.totalListingsParsed 
               << " | Verified Authentic: " << summary.authenticListingsCount
               << " | Suspicious Flagged: " << summary.suspiciousListingsCount << std::endl;
     std::cout << " Market Avg Price: $" << std::fixed << std::setprecision(0) << summary.averagePriceUSD
               << " | Lowest Authentic: $" << summary.lowestAuthenticPriceUSD << std::endl;
     std::cout << " Top Value Target: " << summary.topDealModel << " (Ref " << summary.topDealRef << ") - Save $" << summary.topDealSavingsUSD << std::endl;
-    std::cout << "----------------------------------------------------------------------------------------------------------" << std::endl;
+    std::cout << "------------------------------------------------------------------------------------------------------------------------" << std::endl;
     std::cout << std::left 
               << std::setw(14) << "RATING"
               << std::setw(28) << "MODEL / TITLE"
@@ -26,10 +26,11 @@ void ReportExporter::printTerminalReport(const std::vector<WatchItem>& listings,
               << std::setw(11) << "PRICE"
               << std::setw(11) << "EST MARKET"
               << std::setw(9)  << "SAVINGS"
+              << std::setw(14) << "WATCH SCORE"
               << std::setw(10) << "AUTH SCORE"
               << std::setw(15) << "PLATFORM"
               << std::endl;
-    std::cout << "----------------------------------------------------------------------------------------------------------" << std::endl;
+    std::cout << "------------------------------------------------------------------------------------------------------------------------" << std::endl;
 
     for (const auto& item : listings) {
         double savings = item.estimatedMarketValueUSD - item.priceUSD;
@@ -38,6 +39,9 @@ void ReportExporter::printTerminalReport(const std::vector<WatchItem>& listings,
 
         std::string modelTruncated = item.modelName.substr(0, 26);
         std::string authScoreStr = std::to_string(static_cast<int>(item.authenticityScore)) + "%";
+        
+        std::ostringstream scoreOss;
+        scoreOss << std::fixed << std::setprecision(1) << item.watchScore << "/100";
 
         std::cout << std::left 
                   << std::setw(14) << item.dealRatingToString()
@@ -46,18 +50,19 @@ void ReportExporter::printTerminalReport(const std::vector<WatchItem>& listings,
                   << std::setw(11) << item.formatPrice(item.priceUSD)
                   << std::setw(11) << item.formatPrice(item.estimatedMarketValueUSD)
                   << std::setw(9)  << savingsStr
+                  << std::setw(14) << scoreOss.str()
                   << std::setw(10) << authScoreStr
                   << std::setw(15) << item.platform
                   << std::endl;
     }
-    std::cout << "==========================================================================================================\n" << std::endl;
+    std::cout << "========================================================================================================================\n" << std::endl;
 }
 
 bool ReportExporter::exportCSV(const std::string& filePath, const std::vector<WatchItem>& listings) const {
     std::ofstream file(filePath);
     if (!file.is_open()) return false;
 
-    file << "ID,Model,ReferenceNumber,PriceUSD,EstimatedMarketUSD,SavingsUSD,AuthenticityScore,DealRating,Platform,Seller,SellerRating,Box,Papers,Year,Condition,URL\n";
+    file << "ID,Model,ReferenceNumber,PriceUSD,EstimatedMarketUSD,SavingsUSD,WatchScore,WatchScoreBadge,AuthenticityScore,DealRating,Platform,Seller,SellerRating,Box,Papers,Year,Condition,URL\n";
 
     for (const auto& item : listings) {
         double savings = item.estimatedMarketValueUSD - item.priceUSD;
@@ -67,6 +72,8 @@ bool ReportExporter::exportCSV(const std::string& filePath, const std::vector<Wa
              << item.priceUSD << ","
              << item.estimatedMarketValueUSD << ","
              << savings << ","
+             << item.watchScore << ","
+             << "\"" << item.watchScoreBadge << "\","
              << item.authenticityScore << ","
              << "\"" << item.dealRatingToString() << "\","
              << "\"" << item.platform << "\","
@@ -105,6 +112,8 @@ bool ReportExporter::exportJSON(const std::string& filePath, const std::vector<W
         file << "      \"referenceNumber\": \"" << item.referenceNumber << "\",\n";
         file << "      \"priceUSD\": " << item.priceUSD << ",\n";
         file << "      \"estimatedMarketValueUSD\": " << item.estimatedMarketValueUSD << ",\n";
+        file << "      \"watchScore\": " << item.watchScore << ",\n";
+        file << "      \"watchScoreBadge\": \"" << item.watchScoreBadge << "\",\n";
         file << "      \"authenticityScore\": " << item.authenticityScore << ",\n";
         file << "      \"dealRating\": \"" << item.dealRatingToString() << "\",\n";
         file << "      \"platform\": \"" << item.platform << "\",\n";
@@ -131,7 +140,7 @@ bool ReportExporter::exportHTML(const std::string& filePath, const std::vector<W
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rolex Deal Finder & Authenticity Scraper</title>
+    <title>Rolex Market Watch Scraper & Quality Intelligence</title>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -141,7 +150,6 @@ bool ReportExporter::exportHTML(const std::string& filePath, const std::vector<W
             --gold-accent: #d4af37;
             --emerald-green: #10b981;
             --cyan-accent: #06b6d4;
-            --rose-red: #f43f5e;
             --text-primary: #f8fafc;
             --text-secondary: #94a3b8;
         }
@@ -157,7 +165,7 @@ bool ReportExporter::exportHTML(const std::string& filePath, const std::vector<W
             min-height: 100vh;
         }
 
-        .container { max-width: 1400px; margin: 0 auto; }
+        .container { max-width: 1450px; margin: 0 auto; }
 
         header {
             display: flex;
@@ -169,7 +177,7 @@ bool ReportExporter::exportHTML(const std::string& filePath, const std::vector<W
         }
 
         .logo-title { display: flex; align-items: center; gap: 15px; }
-        .crown-icon { font-size: 32px; color: var(--gold-accent); }
+        .crown-icon { font-size: 36px; color: var(--gold-accent); }
         h1 { font-size: 28px; font-weight: 700; background: linear-gradient(135deg, #fff, var(--gold-accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
         .subtitle { color: var(--text-secondary); font-size: 14px; margin-top: 4px; }
 
@@ -289,6 +297,9 @@ bool ReportExporter::exportHTML(const std::string& filePath, const std::vector<W
         .badge-over   { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; border: 1px solid #64748b; }
         .badge-risk   { background: rgba(244, 63, 94, 0.2); color: #f87171; border: 1px solid #f43f5e; }
 
+        .badge-grail  { background: linear-gradient(135deg, rgba(212, 175, 55, 0.3), rgba(255, 215, 0, 0.15)); color: #ffd700; border: 1px solid #d4af37; font-weight: 700; }
+        .badge-icon   { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid #0284c7; }
+
         .score-bar-bg { width: 80px; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; display: inline-block; vertical-align: middle; margin-left: 8px; }
         .score-bar-fill { height: 100%; background: var(--emerald-green); }
 
@@ -312,8 +323,8 @@ bool ReportExporter::exportHTML(const std::string& filePath, const std::vector<W
             <div class="logo-title">
                 <span class="crown-icon">♛</span>
                 <div>
-                    <h1>Rolex Market Watch Scraper & Deal Intelligence</h1>
-                    <div class="subtitle">Scraped Luxury Feed • Authenticity Fraud Engine Enabled</div>
+                    <h1>Rolex Market Watch Scraper & Quality Intelligence</h1>
+                    <div class="subtitle">Scraped Luxury Feed • Watch Quality Score & Authenticity Engine Active</div>
                 </div>
             </div>
         </header>
@@ -332,17 +343,18 @@ bool ReportExporter::exportHTML(const std::string& filePath, const std::vector<W
                 <div class="metric-value">$)HTML" << static_cast<int>(summary.lowestAuthenticPriceUSD) << R"HTML(</div>
             </div>
             <div class="metric-card">
-                <div class="metric-label">Top Savings Model</div>
+                <div class="metric-label">Top Value Target</div>
                 <div class="metric-value" style="font-size: 18px; margin-top: 14px;">)HTML" << summary.topDealModel << R"HTML(</div>
             </div>
         </div>
 
         <div class="search-container">
-            <input type="text" id="searchInput" onkeyup="filterTable()" class="search-bar" placeholder="Search by model, reference number (e.g. 116610LN, Daytona), or platform...">
+            <input type="text" id="searchInput" onkeyup="filterTable()" class="search-bar" placeholder="Search by model, reference number (e.g. 116500LN, Daytona, 14270), or platform...">
             
             <div class="sort-btn-group">
-                <button class="sort-btn" onclick="sortByField('price', true)" title="Sort Lowest Price First">💰 Price: Low → High</button>
+                <button class="sort-btn active" onclick="sortByField('watchscore', false)" title="Sort by Best Watch Quality Rating">🏆 Watch Score (Best First)</button>
                 <button class="sort-btn" onclick="sortByField('savings', false)" title="Sort Highest Savings Deal First">💎 Deal Amount (Savings)</button>
+                <button class="sort-btn" onclick="sortByField('price', true)" title="Sort Lowest Price First">💰 Price: Low → High</button>
                 <button class="sort-btn" onclick="sortByField('score', false)" title="Sort Highest Authenticity First">🛡️ Authenticity Score</button>
             </div>
         </div>
@@ -351,13 +363,14 @@ bool ReportExporter::exportHTML(const std::string& filePath, const std::vector<W
             <table id="dealsTable">
                 <thead>
                     <tr>
-                        <th onclick="sortTableByAttr('rating', 'num')" id="th-rating">Deal Rating <span class="sort-icon">⇅</span></th>
+                        <th onclick="sortTableByAttr('watchscore', 'num')" id="th-watchscore" class="sorted">Watch Score / Rating <span class="sort-icon">▼</span></th>
                         <th onclick="sortTableByAttr('model', 'str')" id="th-model">Model Name <span class="sort-icon">⇅</span></th>
                         <th onclick="sortTableByAttr('ref', 'str')" id="th-ref">Ref # <span class="sort-icon">⇅</span></th>
                         <th onclick="sortTableByAttr('price', 'num')" id="th-price">Listed Price <span class="sort-icon">⇅</span></th>
                         <th onclick="sortTableByAttr('market', 'num')" id="th-market">Est Market Value <span class="sort-icon">⇅</span></th>
                         <th onclick="sortTableByAttr('savings', 'num')" id="th-savings">Deal Amount (Savings) <span class="sort-icon">⇅</span></th>
-                        <th onclick="sortTableByAttr('score', 'num')" id="th-score">Authenticity Score <span class="sort-icon">⇅</span></th>
+                        <th onclick="sortTableByAttr('rating', 'num')" id="th-rating">Deal Rating <span class="sort-icon">⇅</span></th>
+                        <th onclick="sortTableByAttr('score', 'num')" id="th-score">Authenticity <span class="sort-icon">⇅</span></th>
                         <th>Box & Papers</th>
                         <th onclick="sortTableByAttr('platform', 'str')" id="th-platform">Platform / Seller <span class="sort-icon">⇅</span></th>
                         <th>Action</th>
@@ -375,11 +388,20 @@ bool ReportExporter::exportHTML(const std::string& filePath, const std::vector<W
         else if (item.dealRating == DealRating::Overpriced) { badgeClass = "badge-over"; ratingOrder = 2; }
         else if (item.dealRating == DealRating::Suspicious) { badgeClass = "badge-risk"; ratingOrder = 1; }
 
+        std::string scoreBadgeClass = "badge-fair";
+        if (item.watchScore >= 90.0) scoreBadgeClass = "badge-grail";
+        else if (item.watchScore >= 80.0) scoreBadgeClass = "badge-icon";
+        else if (item.watchScore >= 70.0) scoreBadgeClass = "badge-great";
+
         std::string boxPapers = (item.boxIncluded && item.papersIncluded) ? "Full Set (Box & Papers)" :
                                 (item.papersIncluded ? "Papers Only" :
                                 (item.boxIncluded ? "Box Only" : "Watch Only"));
 
+        std::ostringstream wsOss;
+        wsOss << std::fixed << std::setprecision(1) << item.watchScore;
+
         file << "<tr "
+             << "data-watchscore=\"" << item.watchScore << "\" "
              << "data-price=\"" << item.priceUSD << "\" "
              << "data-market=\"" << item.estimatedMarketValueUSD << "\" "
              << "data-savings=\"" << savings << "\" "
@@ -388,13 +410,14 @@ bool ReportExporter::exportHTML(const std::string& filePath, const std::vector<W
              << "data-model=\"" << item.modelName << "\" "
              << "data-ref=\"" << item.referenceNumber << "\" "
              << "data-platform=\"" << item.platform << "\">"
-             << "<td><span class=\"badge " << badgeClass << "\">" << item.dealRatingToString() << "</span></td>"
-             << "<td><strong>" << item.modelName << "</strong><br><small style=\"color:#94a3b8;\">Cond: " << item.conditionToString() << " (" << item.yearProduced << ")</small></td>"
+             << "<td><strong style=\"font-size:16px; color:#d4af37;\">" << wsOss.str() << "</strong>/100<br><span class=\"badge " << scoreBadgeClass << "\" style=\"margin-top:4px;\">" << item.watchScoreBadge << "</span></td>"
+             << "<td><strong>" << item.modelName << "</strong><br><small style=\"color:#94a3b8;\">Cond: " << item.conditionToString() << " (" << (item.yearProduced > 0 ? std::to_string(item.yearProduced) : "N/A") << ")</small></td>"
              << "<td><code>" << item.referenceNumber << "</code></td>"
              << "<td><strong style=\"color:#d4af37;\">" << item.formatPrice(item.priceUSD) << "</strong></td>"
              << "<td>" << item.formatPrice(item.estimatedMarketValueUSD) << "</td>"
              << "<td>" << (savings >= 0 ? "<span style=\"color:#34d399;\">+$" + std::to_string(static_cast<int>(savings)) + "</span>" 
                                        : "<span style=\"color:#f87171;\">-$" + std::to_string(static_cast<int>(std::abs(savings))) + "</span>") << "</td>"
+             << "<td><span class=\"badge " << badgeClass << "\">" << item.dealRatingToString() << "</span></td>"
              << "<td>" << static_cast<int>(item.authenticityScore) << "%"
              << "<div class=\"score-bar-bg\"><div class=\"score-bar-fill\" style=\"width:" << static_cast<int>(item.authenticityScore) << "%;\"></div></div></td>"
              << "<td>" << boxPapers << "</td>"
@@ -410,8 +433,8 @@ bool ReportExporter::exportHTML(const std::string& filePath, const std::vector<W
     </div>
 
     <script>
-        let currentSortAttr = '';
-        let currentSortAsc = true;
+        let currentSortAttr = 'watchscore';
+        let currentSortAsc = false;
 
         function filterTable() {
             var input = document.getElementById("searchInput");
@@ -434,7 +457,7 @@ bool ReportExporter::exportHTML(const std::string& filePath, const std::vector<W
                 currentSortAsc = !currentSortAsc;
             } else {
                 currentSortAttr = attrName;
-                currentSortAsc = (attrName === 'price') ? true : false; // Default low-to-high for price, high-to-low for savings/score
+                currentSortAsc = (attrName === 'price') ? true : false;
             }
 
             executeSort(attrName, type, currentSortAsc);
@@ -444,6 +467,10 @@ bool ReportExporter::exportHTML(const std::string& filePath, const std::vector<W
             currentSortAttr = attrName;
             currentSortAsc = asc;
             executeSort(attrName, 'num', asc);
+            
+            var buttons = document.querySelectorAll(".sort-btn");
+            buttons.forEach(btn => btn.classList.remove("active"));
+            event.target.classList.add("active");
         }
 
         function executeSort(attrName, type, asc) {
@@ -465,7 +492,6 @@ bool ReportExporter::exportHTML(const std::string& filePath, const std::vector<W
                 }
             });
 
-            // Update UI headers
             var headers = document.querySelectorAll("th");
             headers.forEach(h => {
                 h.classList.remove("sorted");
@@ -480,7 +506,6 @@ bool ReportExporter::exportHTML(const std::string& filePath, const std::vector<W
                 if (icon) icon.textContent = asc ? "▲" : "▼";
             }
 
-            // Append sorted rows back to tbody
             rows.forEach(row => tbody.appendChild(row));
         }
     </script>

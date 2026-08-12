@@ -46,6 +46,11 @@ struct WatchItem {
     double authenticityScore{0.0}; // 0 - 100%
     double priceDiscountPct{0.0};  // e.g. +12.5% means 12.5% below market value
     DealRating dealRating{DealRating::FairPrice};
+    
+    // Watch Quality / Desirability Score (0 - 100)
+    double watchScore{0.0};
+    std::string watchScoreBadge;
+
     std::vector<std::string> authenticityFlags;
     std::vector<std::string> dealHighlights;
 
