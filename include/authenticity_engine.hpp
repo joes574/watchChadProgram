@@ -17,8 +17,8 @@ public:
     // Register standard Rolex reference model baselines
     void setMarketBaselinePrice(const std::string& refNum, double baselinePriceUSD);
 
-    // Get current baseline market price for reference number
-    double getMarketBaselinePrice(const std::string& refNum) const;
+    // Get current baseline market price matching by Product Name and Reference Number
+    double getMarketBaselinePrice(const std::string& modelName, const std::string& refNum) const;
 
 private:
     std::map<std::string, double> m_marketBaselines;

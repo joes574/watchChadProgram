@@ -73,19 +73,64 @@ void AuthenticityEngine::setMarketBaselinePrice(const std::string& refNum, doubl
     m_marketBaselines[refNum] = baselinePriceUSD;
 }
 
-double AuthenticityEngine::getMarketBaselinePrice(const std::string& refNum) const {
-    auto it = m_marketBaselines.find(refNum);
-    if (it != m_marketBaselines.end()) {
-        return it->second;
+double AuthenticityEngine::getMarketBaselinePrice(const std::string& modelName, const std::string& refNum) const {
+    // 1. Direct reference number match
+    if (!refNum.empty()) {
+        auto it = m_marketBaselines.find(refNum);
+        if (it != m_marketBaselines.end()) {
+            return it->second;
+        }
     }
-    return 12000.0; // Fallback default estimate if ref unknown
+
+    // 2. Product Name / Title pattern matching
+    std::string nameLower = modelName;
+    std::transform(nameLower.begin(), nameLower.end(), nameLower.begin(), ::tolower);
+
+    if (nameLower.find("daytona") != std::string::npos) {
+        if (nameLower.find("john mayer") != std::string::npos || nameLower.find("116508") != std::string::npos) return 42000.0;
+        if (nameLower.find("oysterflex") != std::string::npos || nameLower.find("white gold") != std::string::npos) return 36500.0;
+        if (nameLower.find("panda") != std::string::npos || nameLower.find("116500") != std::string::npos) return 27500.0;
+        if (nameLower.find("126500") != std::string::npos) return 29000.0;
+        return 22000.0;
+    }
+    if (nameLower.find("day-date") != std::string::npos || nameLower.find("president") != std::string::npos) {
+        if (nameLower.find("everose") != std::string::npos || nameLower.find("228235") != std::string::npos) return 44500.0;
+        if (nameLower.find("yellow gold") != std::string::npos || nameLower.find("228238") != std::string::npos) return 41000.0;
+        return 25000.0;
+    }
+    if (nameLower.find("gmt-master") != std::string::npos || nameLower.find("gmt master") != std::string::npos) {
+        if (nameLower.find("pepsi") != std::string::npos) return 19800.0;
+        if (nameLower.find("sprite") != std::string::npos) return 18500.0;
+        if (nameLower.find("root beer") != std::string::npos) return 18200.0;
+        if (nameLower.find("batgirl") != std::string::npos || nameLower.find("batman") != std::string::npos) return 16500.0;
+        return 16000.0;
+    }
+    if (nameLower.find("submariner") != std::string::npos) {
+        if (nameLower.find("starbucks") != std::string::npos || nameLower.find("126610lv") != std::string::npos) return 15500.0;
+        if (nameLower.find("kermit") != std::string::npos || nameLower.find("16610lv") != std::string::npos) return 15200.0;
+        if (nameLower.find("no date") != std::string::npos) return 11500.0;
+        return 13500.0;
+    }
+    if (nameLower.find("explorer") != std::string::npos) {
+        if (nameLower.find("explorer ii") != std::string::npos) return 9800.0;
+        return 7800.0;
+    }
+    if (nameLower.find("sky-dweller") != std::string::npos) return 20500.0;
+    if (nameLower.find("yacht-master") != std::string::npos) return 13200.0;
+    if (nameLower.find("sea-dweller") != std::string::npos) return 12800.0;
+    if (nameLower.find("datejust") != std::string::npos) return 11000.0;
+    if (nameLower.find("air-king") != std::string::npos) return 7500.0;
+    if (nameLower.find("milgauss") != std::string::npos) return 10800.0;
+    if (nameLower.find("oyster perpetual") != std::string::npos) return 7200.0;
+
+    return 12000.0; // Fallback default estimate
 }
 
 void AuthenticityEngine::evaluateAuthenticity(WatchItem& item) {
     item.authenticityFlags.clear();
     double score = 50.0; // Base baseline score
 
-    double marketPrice = getMarketBaselinePrice(item.referenceNumber);
+    double marketPrice = getMarketBaselinePrice(item.modelName, item.referenceNumber);
     item.estimatedMarketValueUSD = marketPrice;
 
     // 1. Price Outlier Safeguard (Crucial Counterfeit Risk Check)
