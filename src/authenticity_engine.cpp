@@ -67,13 +67,31 @@ void AuthenticityEngine::initializeDefaultBaselines() {
     m_marketBaselines["116400GV"] = 10800.0; // Milgauss Z-Blue Dial Green Sapphire
     m_marketBaselines["126000"]   = 6800.0;  // Oyster Perpetual 36 Bright Blue
     m_marketBaselines["124300"]   = 8900.0;  // Oyster Perpetual 41 Green / Celebration
+
+    // 9. Other Brands
+    m_marketBaselines["15500ST"]   = 32000.0; // AP Royal Oak
+    m_marketBaselines["15710ST"]   = 24500.0; // AP Royal Oak Offshore Diver
+    m_marketBaselines["16202ST"]   = 38000.0; // AP Royal Oak Jumbo
+    m_marketBaselines["26470ST"]   = 22000.0; // AP Royal Oak Offshore Chrono
+    m_marketBaselines["BN0150-28E"] = 250.0;  // Citizen Promaster Diver
+    m_marketBaselines["NJ0150-81X"] = 350.0;  // Citizen Tsuyosa
+    m_marketBaselines["JY8020-52E"] = 600.0;  // Citizen Promaster Skyhawk
+    m_marketBaselines["BM8180-03E"] = 140.0;  // Citizen Eco-Drive Garrison
+    m_marketBaselines["SO33M100"]  = 350.0;   // Swatch Moonswatch Moon
+    m_marketBaselines["SO33N100"]  = 420.0;   // Swatch Moonswatch Neptune
+    m_marketBaselines["YIS401G"]   = 215.0;   // Swatch Sistem51
+    m_marketBaselines["GB743"]     = 65.0;    // Swatch Once Again
+    m_marketBaselines["TW2T80700V3"]= 179.0;  // Timex Q
+    m_marketBaselines["TW2P97500"] = 80.0;    // Timex Weekender
+    m_marketBaselines["TW2U04300"] = 139.0;   // Timex Waterbury
+    m_marketBaselines["TW4B04700"] = 55.0;    // Timex Expedition
 }
 
 void AuthenticityEngine::setMarketBaselinePrice(const std::string& refNum, double baselinePriceUSD) {
     m_marketBaselines[refNum] = baselinePriceUSD;
 }
 
-double AuthenticityEngine::getMarketBaselinePrice(const std::string& modelName, const std::string& refNum) const {
+double AuthenticityEngine::getMarketBaselinePrice(const std::string& modelName, const std::string& refNum, const std::string& brand) const {
     // 1. Direct reference number match
     if (!refNum.empty()) {
         auto it = m_marketBaselines.find(refNum);
@@ -123,14 +141,22 @@ double AuthenticityEngine::getMarketBaselinePrice(const std::string& modelName, 
     if (nameLower.find("milgauss") != std::string::npos) return 10800.0;
     if (nameLower.find("oyster perpetual") != std::string::npos) return 7200.0;
 
-    return 12000.0; // Fallback default estimate
+    std::string bLower = brand;
+    std::transform(bLower.begin(), bLower.end(), bLower.begin(), ::tolower);
+    if (bLower == "audemars piguet" || bLower == "ap") return 35000.0;
+    if (bLower == "citizen") return 300.0;
+    if (bLower == "swatch") return 150.0;
+    if (bLower == "timex") return 80.0;
+    if (bLower == "rolex") return 12000.0;
+
+    return 5000.0; // Fallback default estimate for unknown brands
 }
 
 void AuthenticityEngine::evaluateAuthenticity(WatchItem& item) {
     item.authenticityFlags.clear();
     double score = 50.0; // Base baseline score
 
-    double marketPrice = getMarketBaselinePrice(item.modelName, item.referenceNumber);
+    double marketPrice = getMarketBaselinePrice(item.modelName, item.referenceNumber, item.brand);
     item.estimatedMarketValueUSD = marketPrice;
 
     // 1. Price Outlier Safeguard (Crucial Counterfeit Risk Check)

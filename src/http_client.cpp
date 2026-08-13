@@ -46,7 +46,7 @@ HttpResponse HTTPClient::getHeadless(const std::string& url) {
         return response;
     }
 
-    std::string command = "\"" + binPath + "\" --headless=new --disable-gpu --dump-dom \"" + url + "\" 2>NUL";
+    std::string command = "cmd.exe /c \"\"" + binPath + "\" --headless=new --disable-gpu --dump-dom \"" + url + "\" 2>NUL\"";
     FILE* pipe = _popen(command.c_str(), "r");
     if (!pipe) {
         response.statusCode = 0;

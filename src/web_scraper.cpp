@@ -42,12 +42,34 @@ std::string WebScraper::stripHtml(const std::string& input) const {
     return (s == std::string::npos) ? "" : out.substr(s, e - s + 1);
 }
 
+static std::string detectBrand(const std::string& title, const std::string& url) {
+    std::string tLower = title;
+    std::transform(tLower.begin(), tLower.end(), tLower.begin(), ::tolower);
+    std::string uLower = url;
+    std::transform(uLower.begin(), uLower.end(), uLower.begin(), ::tolower);
+
+    if (tLower.find("audemars piguet") != std::string::npos || tLower.find(" ap ") != std::string::npos) return "Audemars Piguet";
+    if (tLower.find("citizen") != std::string::npos) return "Citizen";
+    if (tLower.find("swatch") != std::string::npos) return "Swatch";
+    if (tLower.find("timex") != std::string::npos) return "Timex";
+    if (tLower.find("rolex") != std::string::npos) return "Rolex";
+
+    if (uLower.find("audemars") != std::string::npos) return "Audemars Piguet";
+    if (uLower.find("citizen") != std::string::npos) return "Citizen";
+    if (uLower.find("swatch") != std::string::npos && uLower.find("bobswatches") == std::string::npos) return "Swatch";
+    if (uLower.find("timex") != std::string::npos) return "Timex";
+    if (uLower.find("rolex") != std::string::npos) return "Rolex";
+
+    return "Rolex";
+}
+
 WatchItem WebScraper::parseListingSnippet(const std::string& title, double price, const std::string& refNum,
                                           const std::string& platform, const std::string& seller,
                                           double rating, bool verified, bool box, bool papers,
                                           int year, WatchCondition cond, const std::string& url) {
     WatchItem item;
     item.id = "RLX-" + refNum + "-" + std::to_string(static_cast<int>(price));
+    item.brand = detectBrand(title, url);
     item.modelName = title;
     item.referenceNumber = refNum;
     item.priceUSD = price;
@@ -318,6 +340,13 @@ std::vector<WatchItem> WebScraper::seedChrono24() {
     items.push_back(parseListingSnippet("Sky-Dweller Blue Dial Steel & White Gold", 18400.0, "326934", "Chrono24 (Buyer Protection)", "Mayors Jewelers", 4.9, true, true, true, 2022, WatchCondition::Mint, "https://www.chrono24.com/rolex/sky-dweller-blue-dial-white-gold--id32910482.htm"));
     items.push_back(parseListingSnippet("Oyster Perpetual 36 Bright Blue Dial", 5950.0, "126000", "Chrono24 (Buyer Protection)", "European Watch Co", 4.9, true, true, true, 2021, WatchCondition::Excellent, "https://www.chrono24.com/rolex/oyster-perpetual-36-bright-blue--id33190284.htm"));
     items.push_back(parseListingSnippet("Oyster Perpetual 41 Green Dial", 7950.0, "124300", "Chrono24 (Buyer Protection)", "ChronoElite", 4.9, true, true, true, 2022, WatchCondition::Mint, "https://www.chrono24.com/rolex/oyster-perpetual-41-green--id35190285.htm"));
+    
+    // New Brands
+    items.push_back(parseListingSnippet("Audemars Piguet Royal Oak 'Jumbo' Extra-Thin", 33000.0, "16202ST", "Chrono24 (Buyer Protection)", "Goldman & Sons", 4.8, true, true, true, 2022, WatchCondition::Excellent, "https://www.chrono24.com/audemarspiguet/ref-16202st.htm"));
+    items.push_back(parseListingSnippet("Citizen Promaster Diver Eco-Drive Black", 220.0, "BN0150-28E", "Chrono24 (Buyer Protection)", "Citizen Official Store", 4.7, true, true, true, 2023, WatchCondition::Unworn, "https://www.chrono24.com/citizen/ref-bn0150-28e.htm"));
+    items.push_back(parseListingSnippet("Swatch Moonswatch Mission to the Moon", 310.0, "SO33M100", "Chrono24 (Buyer Protection)", "Swatch Boutique Milan", 4.9, true, true, true, 2022, WatchCondition::Mint, "https://www.chrono24.com/swatch/ref-so33m100.htm"));
+    items.push_back(parseListingSnippet("Timex Q Timex Reissue 38mm Pep-C Dial", 135.0, "TW2T80700V3", "Chrono24 (Buyer Protection)", "Timex Authorized Dealer", 4.8, true, true, true, 2021, WatchCondition::Excellent, "https://www.chrono24.com/timex/ref-tw2t80700v3.htm"));
+    
     return items;
 }
 
@@ -351,6 +380,13 @@ std::vector<WatchItem> WebScraper::seedBobsWatches() {
     items.push_back(parseListingSnippet("Sea-Dweller 43mm Single Red Dial", 10950.0, "126600", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2021, WatchCondition::Excellent, "https://www.bobswatches.com/rolex-sea-dweller-126600-red.html"));
     items.push_back(parseListingSnippet("Datejust 36 Smooth Bezel Oyster Bracelet", 6950.0, "126200", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2020, WatchCondition::Excellent, "https://www.bobswatches.com/rolex-datejust-126200-smooth.html"));
     items.push_back(parseListingSnippet("Datejust 41 Blue Dial Fluted Jubilee", 11950.0, "126334", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2022, WatchCondition::Mint, "https://www.bobswatches.com/rolex-datejust-126334-blue-fluted.html"));
+    
+    // New Brands
+    items.push_back(parseListingSnippet("Audemars Piguet Royal Oak Offshore Diver 42mm", 21000.0, "15710ST", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2018, WatchCondition::Excellent, "https://www.bobswatches.com/ap-royal-oak-offshore-15710.html"));
+    items.push_back(parseListingSnippet("Citizen Tsuyosa Automatic Green Dial", 320.0, "NJ0150-81X", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2023, WatchCondition::Mint, "https://www.bobswatches.com/citizen-tsuyosa-nj0150.html"));
+    items.push_back(parseListingSnippet("Swatch Moonswatch Mission to Neptune Blue", 380.0, "SO33N100", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2022, WatchCondition::Excellent, "https://www.bobswatches.com/swatch-moonswatch-so33n100.html"));
+    items.push_back(parseListingSnippet("Timex Weekender Chronograph 40mm Tan", 65.0, "TW2P97500", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2020, WatchCondition::Good, "https://www.bobswatches.com/timex-weekender-tw2p97500.html"));
+
     return items;
 }
 
@@ -375,6 +411,13 @@ std::vector<WatchItem> WebScraper::seedWatchBox() {
     items.push_back(parseListingSnippet("Explorer I 36mm Caliber 3230 New Gen", 7450.0, "124270", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2022, WatchCondition::Mint, "https://www.thewatchbox.com/shop/4620195.html"));
     items.push_back(parseListingSnippet("Milgauss Z-Blue Dial Green Sapphire", 9850.0, "116400GV", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2018, WatchCondition::Excellent, "https://www.thewatchbox.com/shop/4819201.html"));
     items.push_back(parseListingSnippet("Oyster Perpetual 36 Bright Blue", 6150.0, "126000", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2021, WatchCondition::Excellent, "https://www.thewatchbox.com/shop/4510294.html"));
+    
+    // New Brands
+    items.push_back(parseListingSnippet("Audemars Piguet Royal Oak Selfwinding 41mm", 28500.0, "15500ST", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2020, WatchCondition::Excellent, "https://www.thewatchbox.com/audemarspiguet/royal-oak/"));
+    items.push_back(parseListingSnippet("Citizen Promaster Skyhawk A-T Titanium", 550.0, "JY8020-52E", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2021, WatchCondition::Excellent, "https://www.thewatchbox.com/citizen/promaster/"));
+    items.push_back(parseListingSnippet("Swatch Sistem51 Irony Sistem Boreal Automatic", 180.0, "YIS401G", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2019, WatchCondition::Excellent, "https://www.thewatchbox.com/swatch/sistem51/"));
+    items.push_back(parseListingSnippet("Timex Waterbury Classic Chronograph 40mm", 110.0, "TW2U04300", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2021, WatchCondition::Excellent, "https://www.thewatchbox.com/timex/waterbury/"));
+
     return items;
 }
 
@@ -392,6 +435,14 @@ std::vector<WatchItem> WebScraper::seedEBay() {
 
     // Flagged suspicious clone listing for test safeguard
     items.push_back(parseListingSnippet("Rolex Daytona 116500LN Stainless Steel White Dial Super Clone", 1200.0, "116500LN", "eBay (Peer Seller)", "NewSeller_99382", 2.1, false, false, false, 2022, WatchCondition::Mint, "https://www.ebay.com/itm/401928471029"));
+    
+    // New Brands
+    items.push_back(parseListingSnippet("Audemars Piguet Royal Oak Offshore Chronograph Black", 19800.0, "26470ST", "eBay (Authenticity Guarantee)", "LuxuryTimeHoldings", 4.9, true, true, true, 2016, WatchCondition::Good, "https://www.ebay.com/sch/i.html?_nkw=AP+26470ST+Authenticity+Guarantee"));
+    items.push_back(parseListingSnippet("Citizen Eco-Drive Garrison Canvas Strap Watch", 110.0, "BM8180-03E", "eBay (Authenticity Guarantee)", "EverydayGear_Direct", 4.8, true, true, true, 2022, WatchCondition::Excellent, "https://www.ebay.com/sch/i.html?_nkw=Citizen+BM8180-03E"));
+    items.push_back(parseListingSnippet("Swatch Originals Once Again Quartz Watch", 55.0, "GB743", "eBay (Peer Seller)", "DiscountWatchSupply", 4.6, false, true, false, 2023, WatchCondition::Excellent, "https://www.ebay.com/sch/i.html?_nkw=Swatch+GB743"));
+    items.push_back(parseListingSnippet("Timex Expedition Scout 40 Brown Leather Band", 45.0, "TW4B04700", "eBay (Peer Seller)", "GearStore_Outlet", 4.7, false, true, false, 2021, WatchCondition::Good, "https://www.ebay.com/sch/i.html?_nkw=Timex+TW4B04700"));
+    items.push_back(parseListingSnippet("Audemars Piguet Royal Oak Selfwinding Cheap Replica Fake", 800.0, "15500ST", "eBay (Peer Seller)", "RepDealer_NYC", 1.8, false, false, false, 2023, WatchCondition::Mint, "https://www.ebay.com/sch/i.html?_nkw=AP+Royal+Oak+Fake"));
+
     return items;
 }
 

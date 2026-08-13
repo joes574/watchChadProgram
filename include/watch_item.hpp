@@ -26,6 +26,7 @@ enum class DealRating {
 };
 
 struct WatchItem {
+    std::string brand;
     std::string id;
     std::string modelName;       // e.g. "Submariner Date", "Daytona", "GMT-Master II"
     std::string referenceNumber; // e.g. "116610LN", "116500LN", "126710BLRO"

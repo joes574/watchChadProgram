@@ -37,7 +37,8 @@ void ReportExporter::printTerminalReport(const std::vector<WatchItem>& listings,
         std::string savingsStr = (savings >= 0) ? ("+$" + std::to_string(static_cast<int>(savings))) 
                                                 : ("-$" + std::to_string(static_cast<int>(std::abs(savings))));
 
-        std::string modelTruncated = item.modelName.substr(0, 26);
+        std::string brandAndModel = (item.modelName.rfind(item.brand, 0) == 0) ? item.modelName : (item.brand + " " + item.modelName);
+        std::string modelTruncated = brandAndModel.substr(0, 26);
         std::string authScoreStr = std::to_string(static_cast<int>(item.authenticityScore)) + "%";
         
         std::ostringstream scoreOss;
@@ -62,12 +63,13 @@ bool ReportExporter::exportCSV(const std::string& filePath, const std::vector<Wa
     std::ofstream file(filePath);
     if (!file.is_open()) return false;
 
-    file << "ID,Model,ReferenceNumber,PriceUSD,EstimatedMarketUSD,SavingsUSD,WatchScore,WatchScoreBadge,AuthenticityScore,DealRating,Platform,Seller,SellerRating,Box,Papers,Year,Condition,URL\n";
+    file << "ID,Brand,Model,ReferenceNumber,PriceUSD,EstimatedMarketUSD,SavingsUSD,WatchScore,WatchScoreBadge,AuthenticityScore,DealRating,Platform,Seller,SellerRating,Box,Papers,Year,Condition,URL\n";
 
     for (const auto& item : listings) {
         double savings = item.estimatedMarketValueUSD - item.priceUSD;
         file << "\"" << item.id << "\","
-             << "\"" << item.modelName << "\","
+             << "\"" << item.brand << "\","
+             << "\"" << (item.modelName.rfind(item.brand, 0) == 0 ? item.modelName : item.brand + " " + item.modelName) << "\","
              << "\"" << item.referenceNumber << "\","
              << item.priceUSD << ","
              << item.estimatedMarketValueUSD << ","
@@ -108,7 +110,8 @@ bool ReportExporter::exportJSON(const std::string& filePath, const std::vector<W
         const auto& item = listings[i];
         file << "    {\n";
         file << "      \"id\": \"" << item.id << "\",\n";
-        file << "      \"modelName\": \"" << item.modelName << "\",\n";
+        file << "      \"brand\": \"" << item.brand << "\",\n";
+        file << "      \"modelName\": \"" << (item.modelName.rfind(item.brand, 0) == 0 ? item.modelName : item.brand + " " + item.modelName) << "\",\n";
         file << "      \"referenceNumber\": \"" << item.referenceNumber << "\",\n";
         file << "      \"priceUSD\": " << item.priceUSD << ",\n";
         file << "      \"estimatedMarketValueUSD\": " << item.estimatedMarketValueUSD << ",\n";
