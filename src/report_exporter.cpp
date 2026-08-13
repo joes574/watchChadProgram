@@ -351,6 +351,16 @@ bool ReportExporter::exportHTML(const std::string& filePath, const std::vector<W
             </div>
         </div>
 
+        <div class="brand-filter-group">
+            <span class="filter-label-text">Filter Brand:</span>
+            <button class="brand-btn active" onclick="filterByBrand('ALL', this)">All Brands</button>
+            <button class="brand-btn" onclick="filterByBrand('Rolex', this)">♛ Rolex</button>
+            <button class="brand-btn" onclick="filterByBrand('Audemars Piguet', this)">Audemars Piguet</button>
+            <button class="brand-btn" onclick="filterByBrand('Citizen', this)">Citizen</button>
+            <button class="brand-btn" onclick="filterByBrand('Swatch', this)">Swatch</button>
+            <button class="brand-btn" onclick="filterByBrand('Timex', this)">Timex</button>
+        </div>
+
         <div class="search-container">
             <input type="text" id="searchInput" onkeyup="filterTable()" class="search-bar" placeholder="Search by model, reference number (e.g. 116500LN, Daytona, 14270), or platform...">
             
@@ -405,6 +415,7 @@ bool ReportExporter::exportHTML(const std::string& filePath, const std::vector<W
 
         file << "<tr "
              << "data-watchscore=\"" << item.watchScore << "\" "
+             << "data-brand=\"" << item.brand << "\" "
              << "data-price=\"" << item.priceUSD << "\" "
              << "data-market=\"" << item.estimatedMarketValueUSD << "\" "
              << "data-savings=\"" << savings << "\" "
@@ -438,6 +449,15 @@ bool ReportExporter::exportHTML(const std::string& filePath, const std::vector<W
     <script>
         let currentSortAttr = 'watchscore';
         let currentSortAsc = false;
+        let selectedBrand = 'ALL';
+
+        function filterByBrand(brand, btn) {
+            selectedBrand = brand;
+            var buttons = document.querySelectorAll(".brand-btn");
+            buttons.forEach(b => b.classList.remove("active"));
+            if (btn) btn.classList.add("active");
+            filterTable();
+        }
 
         function filterTable() {
             var input = document.getElementById("searchInput");
@@ -446,8 +466,13 @@ bool ReportExporter::exportHTML(const std::string& filePath, const std::vector<W
             var tr = tbody.getElementsByTagName("tr");
 
             for (var i = 0; i < tr.length; i++) {
+                var rowBrand = tr[i].getAttribute("data-brand") || "";
                 var textContent = tr[i].textContent || tr[i].innerText;
-                if (textContent.toUpperCase().indexOf(filter) > -1) {
+
+                var matchesBrand = (selectedBrand === 'ALL' || rowBrand.toUpperCase() === selectedBrand.toUpperCase());
+                var matchesSearch = (textContent.toUpperCase().indexOf(filter) > -1);
+
+                if (matchesBrand && matchesSearch) {
                     tr[i].style.display = "";
                 } else {
                     tr[i].style.display = "none";

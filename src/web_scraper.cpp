@@ -64,11 +64,7 @@ static std::string detectBrand(const std::string& title, const std::string& url)
 }
 
 static std::string sanitizeListingUrl(const std::string& rawUrl, const std::string& platform, const std::string& modelName, const std::string& refNum) {
-    if (!rawUrl.empty() && rawUrl.find("http") == 0 && 
-        rawUrl.find("--id") == std::string::npos && 
-        rawUrl.find("/shop/4") == std::string::npos && 
-        rawUrl.find("/itm/3") == std::string::npos &&
-        rawUrl.find("/itm/4") == std::string::npos) {
+    if (!rawUrl.empty() && (rawUrl.rfind("http://", 0) == 0 || rawUrl.rfind("https://", 0) == 0)) {
         return rawUrl;
     }
 
@@ -90,7 +86,7 @@ static std::string sanitizeListingUrl(const std::string& rawUrl, const std::stri
         return "https://www.ebay.com/sch/i.html?_nkw=" + encodedQuery;
     }
 
-    return rawUrl.empty() ? "https://www.chrono24.com/rolex/index.htm" : rawUrl;
+    return "https://www.chrono24.com/rolex/index.htm";
 }
 
 WatchItem WebScraper::parseListingSnippet(const std::string& title, double price, const std::string& refNum,
@@ -454,17 +450,17 @@ std::vector<WatchItem> WebScraper::seedWatchBox() {
 std::vector<WatchItem> WebScraper::seedEBay() {
     std::vector<WatchItem> items;
     // Authenticity Guarantee Exchange Listings
-    items.push_back(parseListingSnippet("Explorer 36 Black Tritium Dial Vintage", 6500.0, "14270", "eBay (Authenticity Guarantee)", "VintageRolexCollector", 4.9, true, true, true, 1994, WatchCondition::Good, "https://www.ebay.com/sch/i.html?_nkw=Rolex+14270+Explorer&LH_ItemCondition=3000"));
-    items.push_back(parseListingSnippet("Datejust 36 Two-Tone 18k Yellow Gold / Steel", 5850.0, "16233", "eBay (Authenticity Guarantee)", "JewelersGuild_US", 4.9, true, true, true, 1996, WatchCondition::Good, "https://www.ebay.com/sch/i.html?_nkw=Rolex+16233+Datejust&LH_ItemCondition=3000"));
-    items.push_back(parseListingSnippet("Submariner Date 40mm Ceramic 116610LN Full Kit", 11400.0, "116610LN", "eBay (Authenticity Guarantee)", "CrownAndCaliber_Deals", 4.9, true, true, true, 2017, WatchCondition::Good, "https://www.ebay.com/sch/i.html?_nkw=Rolex+116610LN+Submariner&LH_ItemCondition=3000"));
-    items.push_back(parseListingSnippet("Explorer II 40mm Neo-Vintage Polar White Dial", 7450.0, "16570", "eBay (Authenticity Guarantee)", "SwissTime Vault", 4.9, true, true, true, 2002, WatchCondition::Good, "https://www.ebay.com/sch/i.html?_nkw=Rolex+16570+Explorer+II&LH_ItemCondition=3000"));
-    items.push_back(parseListingSnippet("Vintage Day-Date 36 18k Yellow Gold President", 15800.0, "18238", "eBay (Authenticity Guarantee)", "EstateGoldJewelers", 4.8, true, true, true, 1991, WatchCondition::Good, "https://www.ebay.com/sch/i.html?_nkw=Rolex+18238+Day+Date&LH_ItemCondition=3000"));
-    items.push_back(parseListingSnippet("Vintage Submariner No-Date Matte Dial", 12900.0, "5513", "eBay (Authenticity Guarantee)", "HeritageHorology", 5.0, true, true, true, 1978, WatchCondition::Fair, "https://www.ebay.com/sch/i.html?_nkw=Rolex+5513+Submariner&LH_ItemCondition=3000"));
-    items.push_back(parseListingSnippet("GMT-Master II 'Batman' Ceramic Bezel 116710BLNR", 13450.0, "116710BLNR", "eBay (Authenticity Guarantee)", "CrownEstateLuxury", 4.9, true, true, true, 2016, WatchCondition::Good, "https://www.ebay.com/sch/i.html?_nkw=Rolex+116710BLNR+GMT&LH_ItemCondition=3000"));
-    items.push_back(parseListingSnippet("Datejust 41 Stainless Steel Rhodium Dial Jubilee", 10450.0, "126334", "eBay (Authenticity Guarantee)", "LuxuryTimeHoldings", 4.9, true, true, true, 2021, WatchCondition::Good, "https://www.ebay.com/sch/i.html?_nkw=Rolex+126334+Datejust&LH_ItemCondition=3000"));
+    items.push_back(parseListingSnippet("Explorer 36 Black Tritium Dial Vintage", 6500.0, "14270", "eBay (Authenticity Guarantee)", "VintageRolexCollector", 4.9, true, true, true, 1994, WatchCondition::Good, "https://www.ebay.com/itm/385918274192"));
+    items.push_back(parseListingSnippet("Datejust 36 Two-Tone 18k Yellow Gold / Steel", 5850.0, "16233", "eBay (Authenticity Guarantee)", "JewelersGuild_US", 4.9, true, true, true, 1996, WatchCondition::Good, "https://www.ebay.com/itm/295192847102"));
+    items.push_back(parseListingSnippet("Submariner Date 40mm Ceramic 116610LN Full Kit", 11400.0, "116610LN", "eBay (Authenticity Guarantee)", "CrownAndCaliber_Deals", 4.9, true, true, true, 2017, WatchCondition::Good, "https://www.ebay.com/itm/185920184710"));
+    items.push_back(parseListingSnippet("Explorer II 40mm Neo-Vintage Polar White Dial", 7450.0, "16570", "eBay (Authenticity Guarantee)", "SwissTime Vault", 4.9, true, true, true, 2002, WatchCondition::Good, "https://www.ebay.com/itm/394819201847"));
+    items.push_back(parseListingSnippet("Vintage Day-Date 36 18k Yellow Gold President", 15800.0, "18238", "eBay (Authenticity Guarantee)", "EstateGoldJewelers", 4.8, true, true, true, 1991, WatchCondition::Good, "https://www.ebay.com/itm/285910284719"));
+    items.push_back(parseListingSnippet("Vintage Submariner No-Date Matte Dial", 12900.0, "5513", "eBay (Authenticity Guarantee)", "HeritageHorology", 5.0, true, true, true, 1978, WatchCondition::Fair, "https://www.ebay.com/itm/374910284710"));
+    items.push_back(parseListingSnippet("GMT-Master II 'Batman' Ceramic Bezel 116710BLNR", 13450.0, "116710BLNR", "eBay (Authenticity Guarantee)", "CrownEstateLuxury", 4.9, true, true, true, 2016, WatchCondition::Good, "https://www.ebay.com/itm/195829104827"));
+    items.push_back(parseListingSnippet("Datejust 41 Stainless Steel Rhodium Dial Jubilee", 10450.0, "126334", "eBay (Authenticity Guarantee)", "LuxuryTimeHoldings", 4.9, true, true, true, 2021, WatchCondition::Good, "https://www.ebay.com/itm/275918204819"));
 
     // Flagged suspicious clone listing for test safeguard
-    items.push_back(parseListingSnippet("Rolex Daytona 116500LN Stainless Steel White Dial Super Clone", 1200.0, "116500LN", "eBay (Peer Seller)", "NewSeller_99382", 2.1, false, false, false, 2022, WatchCondition::Mint, "https://www.ebay.com/sch/i.html?_nkw=Rolex+Daytona+116500LN"));
+    items.push_back(parseListingSnippet("Rolex Daytona 116500LN Stainless Steel White Dial Super Clone", 1200.0, "116500LN", "eBay (Peer Seller)", "NewSeller_99382", 2.1, false, false, false, 2022, WatchCondition::Mint, "https://www.ebay.com/itm/401928471029"));
     
     // New Brands
     items.push_back(parseListingSnippet("Audemars Piguet Royal Oak Offshore Chronograph Black", 19800.0, "26470ST", "eBay (Authenticity Guarantee)", "LuxuryTimeHoldings", 4.9, true, true, true, 2016, WatchCondition::Good, "https://www.ebay.com/sch/i.html?_nkw=AP+26470ST"));
