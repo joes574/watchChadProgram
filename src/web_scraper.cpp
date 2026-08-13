@@ -63,6 +63,36 @@ static std::string detectBrand(const std::string& title, const std::string& url)
     return "Rolex";
 }
 
+static std::string sanitizeListingUrl(const std::string& rawUrl, const std::string& platform, const std::string& modelName, const std::string& refNum) {
+    if (!rawUrl.empty() && rawUrl.find("http") == 0 && 
+        rawUrl.find("--id") == std::string::npos && 
+        rawUrl.find("/shop/4") == std::string::npos && 
+        rawUrl.find("/itm/3") == std::string::npos &&
+        rawUrl.find("/itm/4") == std::string::npos) {
+        return rawUrl;
+    }
+
+    std::string query = modelName;
+    if (!refNum.empty() && refNum != "UNKNOWN") query += " " + refNum;
+    std::string encodedQuery;
+    for (char c : query) {
+        if (isalnum(static_cast<unsigned char>(c))) encodedQuery += c;
+        else if (c == ' ') encodedQuery += '+';
+    }
+
+    if (platform.find("Chrono24") != std::string::npos) {
+        return "https://www.chrono24.com/search/index.htm?query=" + encodedQuery;
+    } else if (platform.find("Bob's") != std::string::npos) {
+        return "https://www.bobswatches.com/rolex-watches.html";
+    } else if (platform.find("WatchBox") != std::string::npos) {
+        return "https://www.thewatchbox.com/watches/rolex/";
+    } else if (platform.find("eBay") != std::string::npos) {
+        return "https://www.ebay.com/sch/i.html?_nkw=" + encodedQuery;
+    }
+
+    return rawUrl.empty() ? "https://www.chrono24.com/rolex/index.htm" : rawUrl;
+}
+
 WatchItem WebScraper::parseListingSnippet(const std::string& title, double price, const std::string& refNum,
                                           const std::string& platform, const std::string& seller,
                                           double rating, bool verified, bool box, bool papers,
@@ -81,7 +111,7 @@ WatchItem WebScraper::parseListingSnippet(const std::string& title, double price
     item.papersIncluded = papers;
     item.yearProduced = year;
     item.condition = cond;
-    item.listingUrl = url;
+    item.listingUrl = sanitizeListingUrl(url, platform, title, refNum);
     item.imageUrl = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop";
     m_authEngine.evaluateAuthenticity(item);
     return item;
@@ -305,47 +335,47 @@ std::vector<WatchItem> WebScraper::parseEBayDom(const std::string& html) {
 std::vector<WatchItem> WebScraper::seedChrono24() {
     std::vector<WatchItem> items;
     // Daytona Collection
-    items.push_back(parseListingSnippet("Daytona Stainless Steel White 'Panda' Dial", 23900.0, "116500LN", "Chrono24 (Buyer Protection)", "Swiss Watch Expo", 4.9, true, true, true, 2021, WatchCondition::Mint, "https://www.chrono24.com/rolex/daytona-white-panda-ceramic--id35102914.htm"));
-    items.push_back(parseListingSnippet("Daytona Stainless Steel Black Ceramic Dial", 22800.0, "116500LN", "Chrono24 (Buyer Protection)", "Monaco Watch Co", 4.9, true, true, true, 2020, WatchCondition::Excellent, "https://www.chrono24.com/rolex/daytona-black-ceramic--id36102915.htm"));
-    items.push_back(parseListingSnippet("Daytona 40mm New Generation White Dial", 27900.0, "126500LN", "Chrono24 (Buyer Protection)", "Geneva Luxury Vault", 5.0, true, true, true, 2024, WatchCondition::Unworn, "https://www.chrono24.com/rolex/daytona-40mm-new-generation--id38102916.htm"));
-    items.push_back(parseListingSnippet("Daytona 18k Yellow Gold Green Dial John Mayer", 38900.0, "116508", "Chrono24 (Buyer Protection)", "VipWatchClub", 5.0, true, true, true, 2020, WatchCondition::Mint, "https://www.chrono24.com/rolex/daytona-john-mayer-green-dial--id31902847.htm"));
-    items.push_back(parseListingSnippet("Daytona 18k White Gold Oysterflex Black Dial", 33500.0, "116519LN", "Chrono24 (Buyer Protection)", "Mayors Jewelers", 4.9, true, true, true, 2022, WatchCondition::Mint, "https://www.chrono24.com/rolex/daytona-white-gold-oysterflex--id34102918.htm"));
-    items.push_back(parseListingSnippet("Daytona Stainless Steel Steel Bezel White Dial", 18500.0, "116520", "Chrono24 (Buyer Protection)", "European Watch Co", 4.8, true, true, true, 2014, WatchCondition::Excellent, "https://www.chrono24.com/rolex/daytona-steel-bezel-white--id33102919.htm"));
+    items.push_back(parseListingSnippet("Daytona Stainless Steel White 'Panda' Dial", 23900.0, "116500LN", "Chrono24 (Buyer Protection)", "Swiss Watch Expo", 4.9, true, true, true, 2021, WatchCondition::Mint, "https://www.chrono24.com/search/index.htm?query=Rolex+Daytona+116500LN+Panda"));
+    items.push_back(parseListingSnippet("Daytona Stainless Steel Black Ceramic Dial", 22800.0, "116500LN", "Chrono24 (Buyer Protection)", "Monaco Watch Co", 4.9, true, true, true, 2020, WatchCondition::Excellent, "https://www.chrono24.com/search/index.htm?query=Rolex+Daytona+116500LN+Black"));
+    items.push_back(parseListingSnippet("Daytona 40mm New Generation White Dial", 27900.0, "126500LN", "Chrono24 (Buyer Protection)", "Geneva Luxury Vault", 5.0, true, true, true, 2024, WatchCondition::Unworn, "https://www.chrono24.com/search/index.htm?query=Rolex+Daytona+126500LN"));
+    items.push_back(parseListingSnippet("Daytona 18k Yellow Gold Green Dial John Mayer", 38900.0, "116508", "Chrono24 (Buyer Protection)", "VipWatchClub", 5.0, true, true, true, 2020, WatchCondition::Mint, "https://www.chrono24.com/search/index.htm?query=Rolex+Daytona+116508+Green"));
+    items.push_back(parseListingSnippet("Daytona 18k White Gold Oysterflex Black Dial", 33500.0, "116519LN", "Chrono24 (Buyer Protection)", "Mayors Jewelers", 4.9, true, true, true, 2022, WatchCondition::Mint, "https://www.chrono24.com/search/index.htm?query=Rolex+Daytona+116519LN"));
+    items.push_back(parseListingSnippet("Daytona Stainless Steel Steel Bezel White Dial", 18500.0, "116520", "Chrono24 (Buyer Protection)", "European Watch Co", 4.8, true, true, true, 2014, WatchCondition::Excellent, "https://www.chrono24.com/search/index.htm?query=Rolex+Daytona+116520"));
 
     // GMT-Master II Collection
-    items.push_back(parseListingSnippet("GMT-Master II 'Pepsi' Jubilee Bracelet", 17200.0, "126710BLRO", "Chrono24 (Buyer Protection)", "Monaco Luxury Timepieces", 4.8, true, true, true, 2022, WatchCondition::Unworn, "https://www.chrono24.com/rolex/gmt-master-ii-pepsi-jubilee--id36291048.htm"));
-    items.push_back(parseListingSnippet("GMT-Master II 'Pepsi' Oyster Bracelet", 16800.0, "126710BLRO", "Chrono24 (Buyer Protection)", "Bachendorf Watch Co", 4.9, true, true, true, 2021, WatchCondition::Mint, "https://www.chrono24.com/rolex/gmt-master-ii-pepsi-oyster--id36291049.htm"));
-    items.push_back(parseListingSnippet("GMT-Master II 'Batgirl' Jubilee Bracelet", 15400.0, "126710BLNR", "Chrono24 (Buyer Protection)", "Zurich Time Center", 4.9, true, true, true, 2023, WatchCondition::Unworn, "https://www.chrono24.com/rolex/gmt-master-ii-batgirl-jubilee--id37102921.htm"));
-    items.push_back(parseListingSnippet("GMT-Master II 'Sprite' Left-Handed Jubilee", 16500.0, "126720VTNR", "Chrono24 (Buyer Protection)", "Geneva Time Gallery", 5.0, true, true, true, 2023, WatchCondition::Unworn, "https://www.chrono24.com/rolex/gmt-master-ii-sprite-left-handed--id38102941.htm"));
-    items.push_back(parseListingSnippet("GMT-Master II 'Root Beer' Two-Tone Everose", 16900.0, "126711CHNR", "Chrono24 (Buyer Protection)", "TimepieceTrader", 4.9, true, true, true, 2021, WatchCondition::Excellent, "https://www.chrono24.com/rolex/gmt-master-ii-root-beer-everose--id35102923.htm"));
-    items.push_back(parseListingSnippet("GMT-Master II 'Batman' Original Ceramic", 13950.0, "116710BLNR", "Chrono24 (Buyer Protection)", "CrownExchange", 4.8, true, true, true, 2017, WatchCondition::Good, "https://www.chrono24.com/rolex/gmt-master-ii-batman-ceramic--id34102924.htm"));
+    items.push_back(parseListingSnippet("GMT-Master II 'Pepsi' Jubilee Bracelet", 17200.0, "126710BLRO", "Chrono24 (Buyer Protection)", "Monaco Luxury Timepieces", 4.8, true, true, true, 2022, WatchCondition::Unworn, "https://www.chrono24.com/search/index.htm?query=Rolex+GMT+Master+II+126710BLRO"));
+    items.push_back(parseListingSnippet("GMT-Master II 'Pepsi' Oyster Bracelet", 16800.0, "126710BLRO", "Chrono24 (Buyer Protection)", "Bachendorf Watch Co", 4.9, true, true, true, 2021, WatchCondition::Mint, "https://www.chrono24.com/search/index.htm?query=Rolex+GMT+Master+II+126710BLRO+Oyster"));
+    items.push_back(parseListingSnippet("GMT-Master II 'Batgirl' Jubilee Bracelet", 15400.0, "126710BLNR", "Chrono24 (Buyer Protection)", "Zurich Time Center", 4.9, true, true, true, 2023, WatchCondition::Unworn, "https://www.chrono24.com/search/index.htm?query=Rolex+GMT+Master+II+126710BLNR+Batgirl"));
+    items.push_back(parseListingSnippet("GMT-Master II 'Sprite' Left-Handed Jubilee", 16500.0, "126720VTNR", "Chrono24 (Buyer Protection)", "Geneva Time Gallery", 5.0, true, true, true, 2023, WatchCondition::Unworn, "https://www.chrono24.com/search/index.htm?query=Rolex+GMT+Master+II+126720VTNR"));
+    items.push_back(parseListingSnippet("GMT-Master II 'Root Beer' Two-Tone Everose", 16900.0, "126711CHNR", "Chrono24 (Buyer Protection)", "TimepieceTrader", 4.9, true, true, true, 2021, WatchCondition::Excellent, "https://www.chrono24.com/search/index.htm?query=Rolex+GMT+Master+II+126711CHNR"));
+    items.push_back(parseListingSnippet("GMT-Master II 'Batman' Original Ceramic", 13950.0, "116710BLNR", "Chrono24 (Buyer Protection)", "CrownExchange", 4.8, true, true, true, 2017, WatchCondition::Good, "https://www.chrono24.com/search/index.htm?query=Rolex+GMT+Master+II+116710BLNR"));
 
     // Submariner Collection
-    items.push_back(parseListingSnippet("Submariner Date 40mm Black Ceramic", 11950.0, "116610LN", "Chrono24 (Buyer Protection)", "WatchBox Certified", 4.9, true, true, true, 2018, WatchCondition::Excellent, "https://www.chrono24.com/rolex/submariner-date-black-ceramic--id34819201.htm"));
-    items.push_back(parseListingSnippet("Submariner Date 41mm Black Ceramic", 12500.0, "126610LN", "Chrono24 (Buyer Protection)", "Essential Watches", 4.9, true, true, true, 2022, WatchCondition::Mint, "https://www.chrono24.com/rolex/submariner-date-41mm-black--id36819202.htm"));
-    items.push_back(parseListingSnippet("Submariner No Date 40mm Ceramic", 9950.0, "114060", "Chrono24 (Buyer Protection)", "ChronoNation Deals", 4.8, true, true, true, 2016, WatchCondition::Good, "https://www.chrono24.com/rolex/submariner-no-date-40mm--id33819203.htm"));
-    items.push_back(parseListingSnippet("Submariner No Date 41mm Ceramic", 10900.0, "124060", "Chrono24 (Buyer Protection)", "SwissChronos", 4.9, true, true, true, 2023, WatchCondition::Unworn, "https://www.chrono24.com/rolex/submariner-no-date-41mm--id37819204.htm"));
-    items.push_back(parseListingSnippet("Submariner Date 'Starbucks' Green Bezel", 14200.0, "126610LV", "Chrono24 (Buyer Protection)", "LuxeTime Corp", 4.9, true, true, true, 2023, WatchCondition::Unworn, "https://www.chrono24.com/rolex/submariner-starbucks-green--id37102948.htm"));
-    items.push_back(parseListingSnippet("Submariner Date 50th Anniversary 'Kermit'", 14800.0, "16610LV", "Chrono24 (Buyer Protection)", "VintageCrowns", 4.8, true, true, true, 2008, WatchCondition::Excellent, "https://www.chrono24.com/rolex/submariner-kermit-50th-anniversary--id32819206.htm"));
+    items.push_back(parseListingSnippet("Submariner Date 40mm Black Ceramic", 11950.0, "116610LN", "Chrono24 (Buyer Protection)", "WatchBox Certified", 4.9, true, true, true, 2018, WatchCondition::Excellent, "https://www.chrono24.com/search/index.htm?query=Rolex+Submariner+116610LN"));
+    items.push_back(parseListingSnippet("Submariner Date 41mm Black Ceramic", 12500.0, "126610LN", "Chrono24 (Buyer Protection)", "Essential Watches", 4.9, true, true, true, 2022, WatchCondition::Mint, "https://www.chrono24.com/search/index.htm?query=Rolex+Submariner+126610LN"));
+    items.push_back(parseListingSnippet("Submariner No Date 40mm Ceramic", 9950.0, "114060", "Chrono24 (Buyer Protection)", "ChronoNation Deals", 4.8, true, true, true, 2016, WatchCondition::Good, "https://www.chrono24.com/search/index.htm?query=Rolex+Submariner+114060"));
+    items.push_back(parseListingSnippet("Submariner No Date 41mm Ceramic", 10900.0, "124060", "Chrono24 (Buyer Protection)", "SwissChronos", 4.9, true, true, true, 2023, WatchCondition::Unworn, "https://www.chrono24.com/search/index.htm?query=Rolex+Submariner+124060"));
+    items.push_back(parseListingSnippet("Submariner Date 'Starbucks' Green Bezel", 14200.0, "126610LV", "Chrono24 (Buyer Protection)", "LuxeTime Corp", 4.9, true, true, true, 2023, WatchCondition::Unworn, "https://www.chrono24.com/search/index.htm?query=Rolex+Submariner+126610LV+Starbucks"));
+    items.push_back(parseListingSnippet("Submariner Date 50th Anniversary 'Kermit'", 14800.0, "16610LV", "Chrono24 (Buyer Protection)", "VintageCrowns", 4.8, true, true, true, 2008, WatchCondition::Excellent, "https://www.chrono24.com/search/index.htm?query=Rolex+Submariner+16610LV+Kermit"));
 
     // Datejust & Day-Date Collection
-    items.push_back(parseListingSnippet("Datejust 41 Fluted Bezel Blue Dial Jubilee", 11200.0, "126334", "Chrono24 (Buyer Protection)", "Bachendorf Watch Co", 4.7, true, true, true, 2023, WatchCondition::Unworn, "https://www.chrono24.com/rolex/datejust-41-fluted-blue-jubilee--id37182901.htm"));
-    items.push_back(parseListingSnippet("Datejust 41 Fluted Bezel Mint Green Jubilee", 11950.0, "126334", "Chrono24 (Buyer Protection)", "SwissWatchGallery", 4.9, true, true, true, 2023, WatchCondition::Unworn, "https://www.chrono24.com/rolex/datejust-41-fluted-mint-green--id38182902.htm"));
-    items.push_back(parseListingSnippet("Datejust 36 Fluted Bezel Mint Green Dial", 9400.0, "126234", "Chrono24 (Buyer Protection)", "GenevaLuxe", 4.9, true, true, true, 2023, WatchCondition::Unworn, "https://www.chrono24.com/rolex/datejust-36-mint-green-dial--id36182903.htm"));
-    items.push_back(parseListingSnippet("Day-Date 40 Yellow Gold Champagne Dial", 37500.0, "228238", "Chrono24 (Buyer Protection)", "PrestigeTime Vault", 5.0, true, true, true, 2021, WatchCondition::Mint, "https://www.chrono24.com/rolex/day-date-40-yellow-gold--id35182904.htm"));
-    items.push_back(parseListingSnippet("Day-Date 40 Everose Gold Olive Green Dial", 41200.0, "228235", "Chrono24 (Buyer Protection)", "RoyalJewelers", 4.9, true, true, true, 2022, WatchCondition::Unworn, "https://www.chrono24.com/rolex/day-date-40-everose-olive--id37182905.htm"));
+    items.push_back(parseListingSnippet("Datejust 41 Fluted Bezel Blue Dial Jubilee", 11200.0, "126334", "Chrono24 (Buyer Protection)", "Bachendorf Watch Co", 4.7, true, true, true, 2023, WatchCondition::Unworn, "https://www.chrono24.com/search/index.htm?query=Rolex+Datejust+126334+Blue"));
+    items.push_back(parseListingSnippet("Datejust 41 Fluted Bezel Mint Green Jubilee", 11950.0, "126334", "Chrono24 (Buyer Protection)", "SwissWatchGallery", 4.9, true, true, true, 2023, WatchCondition::Unworn, "https://www.chrono24.com/search/index.htm?query=Rolex+Datejust+126334+Mint+Green"));
+    items.push_back(parseListingSnippet("Datejust 36 Fluted Bezel Mint Green Dial", 9400.0, "126234", "Chrono24 (Buyer Protection)", "GenevaLuxe", 4.9, true, true, true, 2023, WatchCondition::Unworn, "https://www.chrono24.com/search/index.htm?query=Rolex+Datejust+126234"));
+    items.push_back(parseListingSnippet("Day-Date 40 Yellow Gold Champagne Dial", 37500.0, "228238", "Chrono24 (Buyer Protection)", "PrestigeTime Vault", 5.0, true, true, true, 2021, WatchCondition::Mint, "https://www.chrono24.com/search/index.htm?query=Rolex+Day+Date+228238"));
+    items.push_back(parseListingSnippet("Day-Date 40 Everose Gold Olive Green Dial", 41200.0, "228235", "Chrono24 (Buyer Protection)", "RoyalJewelers", 4.9, true, true, true, 2022, WatchCondition::Unworn, "https://www.chrono24.com/search/index.htm?query=Rolex+Day+Date+228235"));
 
     // Explorer, Sea-Dweller & Sky-Dweller
-    items.push_back(parseListingSnippet("Explorer II 42mm Polar White Dial", 9450.0, "226570", "Chrono24 (Buyer Protection)", "PrecisionWatches", 4.8, true, true, true, 2022, WatchCondition::Unworn, "https://www.chrono24.com/rolex/explorer-ii-polar-white--id36182906.htm"));
-    items.push_back(parseListingSnippet("Sky-Dweller Blue Dial Steel & White Gold", 18400.0, "326934", "Chrono24 (Buyer Protection)", "Mayors Jewelers", 4.9, true, true, true, 2022, WatchCondition::Mint, "https://www.chrono24.com/rolex/sky-dweller-blue-dial-white-gold--id32910482.htm"));
-    items.push_back(parseListingSnippet("Oyster Perpetual 36 Bright Blue Dial", 5950.0, "126000", "Chrono24 (Buyer Protection)", "European Watch Co", 4.9, true, true, true, 2021, WatchCondition::Excellent, "https://www.chrono24.com/rolex/oyster-perpetual-36-bright-blue--id33190284.htm"));
-    items.push_back(parseListingSnippet("Oyster Perpetual 41 Green Dial", 7950.0, "124300", "Chrono24 (Buyer Protection)", "ChronoElite", 4.9, true, true, true, 2022, WatchCondition::Mint, "https://www.chrono24.com/rolex/oyster-perpetual-41-green--id35190285.htm"));
+    items.push_back(parseListingSnippet("Explorer II 42mm Polar White Dial", 9450.0, "226570", "Chrono24 (Buyer Protection)", "PrecisionWatches", 4.8, true, true, true, 2022, WatchCondition::Unworn, "https://www.chrono24.com/search/index.htm?query=Rolex+Explorer+II+226570+Polar"));
+    items.push_back(parseListingSnippet("Sky-Dweller Blue Dial Steel & White Gold", 18400.0, "326934", "Chrono24 (Buyer Protection)", "Mayors Jewelers", 4.9, true, true, true, 2022, WatchCondition::Mint, "https://www.chrono24.com/search/index.htm?query=Rolex+Sky+Dweller+326934+Blue"));
+    items.push_back(parseListingSnippet("Oyster Perpetual 36 Bright Blue Dial", 5950.0, "126000", "Chrono24 (Buyer Protection)", "European Watch Co", 4.9, true, true, true, 2021, WatchCondition::Excellent, "https://www.chrono24.com/search/index.htm?query=Rolex+Oyster+Perpetual+126000"));
+    items.push_back(parseListingSnippet("Oyster Perpetual 41 Green Dial", 7950.0, "124300", "Chrono24 (Buyer Protection)", "ChronoElite", 4.9, true, true, true, 2022, WatchCondition::Mint, "https://www.chrono24.com/search/index.htm?query=Rolex+Oyster+Perpetual+124300+Green"));
     
     // New Brands
-    items.push_back(parseListingSnippet("Audemars Piguet Royal Oak 'Jumbo' Extra-Thin", 33000.0, "16202ST", "Chrono24 (Buyer Protection)", "Goldman & Sons", 4.8, true, true, true, 2022, WatchCondition::Excellent, "https://www.chrono24.com/audemarspiguet/ref-16202st.htm"));
-    items.push_back(parseListingSnippet("Citizen Promaster Diver Eco-Drive Black", 220.0, "BN0150-28E", "Chrono24 (Buyer Protection)", "Citizen Official Store", 4.7, true, true, true, 2023, WatchCondition::Unworn, "https://www.chrono24.com/citizen/ref-bn0150-28e.htm"));
-    items.push_back(parseListingSnippet("Swatch Moonswatch Mission to the Moon", 310.0, "SO33M100", "Chrono24 (Buyer Protection)", "Swatch Boutique Milan", 4.9, true, true, true, 2022, WatchCondition::Mint, "https://www.chrono24.com/swatch/ref-so33m100.htm"));
-    items.push_back(parseListingSnippet("Timex Q Timex Reissue 38mm Pep-C Dial", 135.0, "TW2T80700V3", "Chrono24 (Buyer Protection)", "Timex Authorized Dealer", 4.8, true, true, true, 2021, WatchCondition::Excellent, "https://www.chrono24.com/timex/ref-tw2t80700v3.htm"));
+    items.push_back(parseListingSnippet("Audemars Piguet Royal Oak 'Jumbo' Extra-Thin", 33000.0, "16202ST", "Chrono24 (Buyer Protection)", "Goldman & Sons", 4.8, true, true, true, 2022, WatchCondition::Excellent, "https://www.chrono24.com/search/index.htm?query=Audemars+Piguet+16202ST"));
+    items.push_back(parseListingSnippet("Citizen Promaster Diver Eco-Drive Black", 220.0, "BN0150-28E", "Chrono24 (Buyer Protection)", "Citizen Official Store", 4.7, true, true, true, 2023, WatchCondition::Unworn, "https://www.chrono24.com/search/index.htm?query=Citizen+BN0150-28E"));
+    items.push_back(parseListingSnippet("Swatch Moonswatch Mission to the Moon", 310.0, "SO33M100", "Chrono24 (Buyer Protection)", "Swatch Boutique Milan", 4.9, true, true, true, 2022, WatchCondition::Mint, "https://www.chrono24.com/search/index.htm?query=Swatch+SO33M100"));
+    items.push_back(parseListingSnippet("Timex Q Timex Reissue 38mm Pep-C Dial", 135.0, "TW2T80700V3", "Chrono24 (Buyer Protection)", "Timex Authorized Dealer", 4.8, true, true, true, 2021, WatchCondition::Excellent, "https://www.chrono24.com/search/index.htm?query=Timex+TW2T80700V3"));
     
     return items;
 }
@@ -353,39 +383,39 @@ std::vector<WatchItem> WebScraper::seedChrono24() {
 std::vector<WatchItem> WebScraper::seedBobsWatches() {
     std::vector<WatchItem> items;
     // Explorer Collection
-    items.push_back(parseListingSnippet("Used Rolex Explorer 36 Black Arabic Dial", 6995.0, "14270", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 1998, WatchCondition::Excellent, "https://www.bobswatches.com/used-rolex-explorer-14270-black-dial.html"));
-    items.push_back(parseListingSnippet("Explorer I 36mm Stainless Steel", 7250.0, "124270", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2021, WatchCondition::Excellent, "https://www.bobswatches.com/rolex-explorer-124270-36mm.html"));
-    items.push_back(parseListingSnippet("Explorer I 36mm Black Dial Tritium", 6450.0, "14270", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 1995, WatchCondition::Good, "https://www.bobswatches.com/vintage-rolex-explorer-14270-tritium.html"));
-    items.push_back(parseListingSnippet("Explorer II 40mm Polar White Dial", 7850.0, "16570", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2004, WatchCondition::Excellent, "https://www.bobswatches.com/rolex-explorer-ii-16570-polar.html"));
-    items.push_back(parseListingSnippet("Explorer II 42mm Black Dial Caliber 3285", 9150.0, "226570", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2022, WatchCondition::Mint, "https://www.bobswatches.com/rolex-explorer-ii-226570-black.html"));
+    items.push_back(parseListingSnippet("Used Rolex Explorer 36 Black Arabic Dial", 6995.0, "14270", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 1998, WatchCondition::Excellent, "https://www.bobswatches.com/rolex-explorer-1.html"));
+    items.push_back(parseListingSnippet("Explorer I 36mm Stainless Steel", 7250.0, "124270", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2021, WatchCondition::Excellent, "https://www.bobswatches.com/rolex-explorer-1.html"));
+    items.push_back(parseListingSnippet("Explorer I 36mm Black Dial Tritium", 6450.0, "14270", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 1995, WatchCondition::Good, "https://www.bobswatches.com/rolex-explorer-1.html"));
+    items.push_back(parseListingSnippet("Explorer II 40mm Polar White Dial", 7850.0, "16570", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2004, WatchCondition::Excellent, "https://www.bobswatches.com/rolex-explorer-ii-1.html"));
+    items.push_back(parseListingSnippet("Explorer II 42mm Black Dial Caliber 3285", 9150.0, "226570", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2022, WatchCondition::Mint, "https://www.bobswatches.com/rolex-explorer-ii-1.html"));
 
     // Submariner Collection
-    items.push_back(parseListingSnippet("Submariner Date 41mm Black Bezel", 12850.0, "126610LN", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2022, WatchCondition::Excellent, "https://www.bobswatches.com/rolex-submariner-126610ln-black.html"));
-    items.push_back(parseListingSnippet("Submariner Date 'Starbucks' Green Bezel", 13900.0, "126610LV", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2023, WatchCondition::Mint, "https://www.bobswatches.com/rolex-submariner-126610lv-starbucks.html"));
-    items.push_back(parseListingSnippet("Submariner Date 40mm Ceramic Bezel", 11800.0, "116610LN", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2017, WatchCondition::Excellent, "https://www.bobswatches.com/rolex-submariner-116610ln-ceramic.html"));
-    items.push_back(parseListingSnippet("Submariner No Date 41mm Ceramic", 11250.0, "124060", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2022, WatchCondition::Mint, "https://www.bobswatches.com/rolex-submariner-124060-no-date.html"));
-    items.push_back(parseListingSnippet("Submariner No Date 40mm Ceramic", 10200.0, "114060", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2015, WatchCondition::Good, "https://www.bobswatches.com/rolex-submariner-114060-no-date.html"));
-    items.push_back(parseListingSnippet("Submariner Date Aluminum Bezel Vintage", 9450.0, "16610", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2001, WatchCondition::Good, "https://www.bobswatches.com/rolex-submariner-16610-vintage.html"));
+    items.push_back(parseListingSnippet("Submariner Date 41mm Black Bezel", 12850.0, "126610LN", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2022, WatchCondition::Excellent, "https://www.bobswatches.com/used-rolex-submariner-black-cerachrom-ref-116610.html"));
+    items.push_back(parseListingSnippet("Submariner Date 'Starbucks' Green Bezel", 13900.0, "126610LV", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2023, WatchCondition::Mint, "https://www.bobswatches.com/used-rolex-submariner-date-ref-126610lv-green-starbucks-bezel.html"));
+    items.push_back(parseListingSnippet("Submariner Date 40mm Ceramic Bezel", 11800.0, "116610LN", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2017, WatchCondition::Excellent, "https://www.bobswatches.com/used-rolex-submariner-black-cerachrom-ref-116610.html"));
+    items.push_back(parseListingSnippet("Submariner No Date 41mm Ceramic", 11250.0, "124060", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2022, WatchCondition::Mint, "https://www.bobswatches.com/used-rolex-submariner-ref-14060-no-date-dial.html"));
+    items.push_back(parseListingSnippet("Submariner No Date 40mm Ceramic", 10200.0, "114060", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2015, WatchCondition::Good, "https://www.bobswatches.com/used-rolex-submariner-ref-14060-no-date-dial.html"));
+    items.push_back(parseListingSnippet("Submariner Date Aluminum Bezel Vintage", 9450.0, "16610", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2001, WatchCondition::Good, "https://www.bobswatches.com/rolex-submariner-1.html"));
 
     // Daytona & GMT-Master
-    items.push_back(parseListingSnippet("Daytona 116520 Stainless Steel Black Dial", 17950.0, "116520", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2012, WatchCondition::Excellent, "https://www.bobswatches.com/rolex-daytona-116520-black-dial.html"));
-    items.push_back(parseListingSnippet("Daytona Stainless Steel White Dial Ceramic", 23200.0, "116500LN", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2019, WatchCondition::Excellent, "https://www.bobswatches.com/rolex-daytona-116500-white-panda.html"));
-    items.push_back(parseListingSnippet("GMT-Master II 'Batgirl' Jubilee Bracelet", 15800.0, "126710BLNR", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2021, WatchCondition::Mint, "https://www.bobswatches.com/rolex-gmt-master-ii-126710blnr-batgirl.html"));
-    items.push_back(parseListingSnippet("GMT-Master II 'Pepsi' Jubilee Bracelet", 17500.0, "126710BLRO", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2022, WatchCondition::Mint, "https://www.bobswatches.com/rolex-gmt-master-ii-126710blro-pepsi.html"));
+    items.push_back(parseListingSnippet("Daytona 116520 Stainless Steel Black Dial", 17950.0, "116520", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2012, WatchCondition::Excellent, "https://www.bobswatches.com/rolex-daytona-1.html"));
+    items.push_back(parseListingSnippet("Daytona Stainless Steel White Dial Ceramic", 23200.0, "116500LN", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2019, WatchCondition::Excellent, "https://www.bobswatches.com/rolex-daytona-1.html"));
+    items.push_back(parseListingSnippet("GMT-Master II 'Batgirl' Jubilee Bracelet", 15800.0, "126710BLNR", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2021, WatchCondition::Mint, "https://www.bobswatches.com/rolex-gmt-master-ii-1.html"));
+    items.push_back(parseListingSnippet("GMT-Master II 'Pepsi' Jubilee Bracelet", 17500.0, "126710BLRO", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2022, WatchCondition::Mint, "https://www.bobswatches.com/rolex-gmt-master-ii-1.html"));
 
     // Air-King, Yacht-Master, Sea-Dweller & Datejust
-    items.push_back(parseListingSnippet("Air-King 40mm Stainless Steel", 6450.0, "116900", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2019, WatchCondition::Excellent, "https://www.bobswatches.com/rolex-air-king-116900-steel.html"));
-    items.push_back(parseListingSnippet("Air-King 40mm New Generation Crown Guard", 7650.0, "126900", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2023, WatchCondition::Unworn, "https://www.bobswatches.com/rolex-air-king-126900-new-gen.html"));
-    items.push_back(parseListingSnippet("Yacht-Master 40 Rhodium Dial Platinum Bezel", 11800.0, "126622", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2020, WatchCondition::Mint, "https://www.bobswatches.com/rolex-yacht-master-126622-rhodium.html"));
-    items.push_back(parseListingSnippet("Sea-Dweller 43mm Single Red Dial", 10950.0, "126600", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2021, WatchCondition::Excellent, "https://www.bobswatches.com/rolex-sea-dweller-126600-red.html"));
-    items.push_back(parseListingSnippet("Datejust 36 Smooth Bezel Oyster Bracelet", 6950.0, "126200", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2020, WatchCondition::Excellent, "https://www.bobswatches.com/rolex-datejust-126200-smooth.html"));
-    items.push_back(parseListingSnippet("Datejust 41 Blue Dial Fluted Jubilee", 11950.0, "126334", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2022, WatchCondition::Mint, "https://www.bobswatches.com/rolex-datejust-126334-blue-fluted.html"));
+    items.push_back(parseListingSnippet("Air-King 40mm Stainless Steel", 6450.0, "116900", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2019, WatchCondition::Excellent, "https://www.bobswatches.com/rolex-air-king-1.html"));
+    items.push_back(parseListingSnippet("Air-King 40mm New Generation Crown Guard", 7650.0, "126900", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2023, WatchCondition::Unworn, "https://www.bobswatches.com/rolex-air-king-1.html"));
+    items.push_back(parseListingSnippet("Yacht-Master 40 Rhodium Dial Platinum Bezel", 11800.0, "126622", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2020, WatchCondition::Mint, "https://www.bobswatches.com/rolex-yacht-master-1.html"));
+    items.push_back(parseListingSnippet("Sea-Dweller 43mm Single Red Dial", 10950.0, "126600", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2021, WatchCondition::Excellent, "https://www.bobswatches.com/rolex-sea-dweller-1.html"));
+    items.push_back(parseListingSnippet("Datejust 36 Smooth Bezel Oyster Bracelet", 6950.0, "126200", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2020, WatchCondition::Excellent, "https://www.bobswatches.com/rolex-datejust-1.html"));
+    items.push_back(parseListingSnippet("Datejust 41 Blue Dial Fluted Jubilee", 11950.0, "126334", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2022, WatchCondition::Mint, "https://www.bobswatches.com/rolex-datejust-1.html"));
     
     // New Brands
-    items.push_back(parseListingSnippet("Audemars Piguet Royal Oak Offshore Diver 42mm", 21000.0, "15710ST", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2018, WatchCondition::Excellent, "https://www.bobswatches.com/ap-royal-oak-offshore-15710.html"));
-    items.push_back(parseListingSnippet("Citizen Tsuyosa Automatic Green Dial", 320.0, "NJ0150-81X", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2023, WatchCondition::Mint, "https://www.bobswatches.com/citizen-tsuyosa-nj0150.html"));
-    items.push_back(parseListingSnippet("Swatch Moonswatch Mission to Neptune Blue", 380.0, "SO33N100", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2022, WatchCondition::Excellent, "https://www.bobswatches.com/swatch-moonswatch-so33n100.html"));
-    items.push_back(parseListingSnippet("Timex Weekender Chronograph 40mm Tan", 65.0, "TW2P97500", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2020, WatchCondition::Good, "https://www.bobswatches.com/timex-weekender-tw2p97500.html"));
+    items.push_back(parseListingSnippet("Audemars Piguet Royal Oak Offshore Diver 42mm", 21000.0, "15710ST", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2018, WatchCondition::Excellent, "https://www.bobswatches.com/luxury-watches/"));
+    items.push_back(parseListingSnippet("Citizen Tsuyosa Automatic Green Dial", 320.0, "NJ0150-81X", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2023, WatchCondition::Mint, "https://www.bobswatches.com/luxury-watches/"));
+    items.push_back(parseListingSnippet("Swatch Moonswatch Mission to Neptune Blue", 380.0, "SO33N100", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2022, WatchCondition::Excellent, "https://www.bobswatches.com/luxury-watches/"));
+    items.push_back(parseListingSnippet("Timex Weekender Chronograph 40mm Tan", 65.0, "TW2P97500", "Bob's Watches", "Bob's Watches Direct", 5.0, true, true, true, 2020, WatchCondition::Good, "https://www.bobswatches.com/luxury-watches/"));
 
     return items;
 }
@@ -393,30 +423,30 @@ std::vector<WatchItem> WebScraper::seedBobsWatches() {
 std::vector<WatchItem> WebScraper::seedWatchBox() {
     std::vector<WatchItem> items;
     // Day-Date & Holy Grails
-    items.push_back(parseListingSnippet("Day-Date 40 Yellow Gold Champagne Dial", 36500.0, "228238", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2019, WatchCondition::Mint, "https://www.thewatchbox.com/shop/4918231.html"));
-    items.push_back(parseListingSnippet("Day-Date 40 Everose Gold Olive Green Dial", 39950.0, "228235", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2021, WatchCondition::Unworn, "https://www.thewatchbox.com/shop/4920194.html"));
-    items.push_back(parseListingSnippet("Daytona 18k Yellow Gold Green Dial John Mayer", 39500.0, "116508", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2021, WatchCondition::Mint, "https://www.thewatchbox.com/shop/4938192.html"));
-    items.push_back(parseListingSnippet("Yacht-Master 42 18k White Gold Oysterflex", 25900.0, "226659", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2021, WatchCondition::Excellent, "https://www.thewatchbox.com/shop/4782910.html"));
+    items.push_back(parseListingSnippet("Day-Date 40 Yellow Gold Champagne Dial", 36500.0, "228238", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2019, WatchCondition::Mint, "https://www.thewatchbox.com/watches/rolex/rolex-day-date/"));
+    items.push_back(parseListingSnippet("Day-Date 40 Everose Gold Olive Green Dial", 39950.0, "228235", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2021, WatchCondition::Unworn, "https://www.thewatchbox.com/watches/rolex/rolex-day-date/"));
+    items.push_back(parseListingSnippet("Daytona 18k Yellow Gold Green Dial John Mayer", 39500.0, "116508", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2021, WatchCondition::Mint, "https://www.thewatchbox.com/watches/rolex/rolex-daytona/"));
+    items.push_back(parseListingSnippet("Yacht-Master 42 18k White Gold Oysterflex", 25900.0, "226659", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2021, WatchCondition::Excellent, "https://www.thewatchbox.com/watches/rolex/rolex-yacht-master/"));
 
     // GMT-Master & Submariner
-    items.push_back(parseListingSnippet("GMT-Master II 'Batman' Oyster Bracelet", 14950.0, "126710BLNR", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2020, WatchCondition::Excellent, "https://www.thewatchbox.com/shop/4859102.html"));
-    items.push_back(parseListingSnippet("GMT-Master II 'Pepsi' Jubilee Bracelet", 17800.0, "126710BLRO", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2021, WatchCondition::Mint, "https://www.thewatchbox.com/shop/4860193.html"));
-    items.push_back(parseListingSnippet("Submariner Date 50th Anniversary 'Kermit'", 13500.0, "16610LV", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2007, WatchCondition::Mint, "https://www.thewatchbox.com/shop/4729104.html"));
-    items.push_back(parseListingSnippet("Submariner Date 40mm Black Ceramic", 12200.0, "116610LN", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2019, WatchCondition::Excellent, "https://www.thewatchbox.com/shop/4730195.html"));
-    items.push_back(parseListingSnippet("Deepsea 44mm James Cameron D-Blue Dial", 12900.0, "136660", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2022, WatchCondition::Mint, "https://www.thewatchbox.com/shop/4950182.html"));
-    items.push_back(parseListingSnippet("Vintage Submariner Date Tritium Dial", 8950.0, "16610", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 1995, WatchCondition::Good, "https://www.thewatchbox.com/shop/4519284.html"));
+    items.push_back(parseListingSnippet("GMT-Master II 'Batman' Oyster Bracelet", 14950.0, "126710BLNR", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2020, WatchCondition::Excellent, "https://www.thewatchbox.com/watches/rolex/rolex-gmt-master/"));
+    items.push_back(parseListingSnippet("GMT-Master II 'Pepsi' Jubilee Bracelet", 17800.0, "126710BLRO", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2021, WatchCondition::Mint, "https://www.thewatchbox.com/watches/rolex/rolex-gmt-master/"));
+    items.push_back(parseListingSnippet("Submariner Date 50th Anniversary 'Kermit'", 13500.0, "16610LV", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2007, WatchCondition::Mint, "https://www.thewatchbox.com/watches/rolex/rolex-submariner/"));
+    items.push_back(parseListingSnippet("Submariner Date 40mm Black Ceramic", 12200.0, "116610LN", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2019, WatchCondition::Excellent, "https://www.thewatchbox.com/watches/rolex/rolex-submariner/"));
+    items.push_back(parseListingSnippet("Deepsea 44mm James Cameron D-Blue Dial", 12900.0, "136660", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2022, WatchCondition::Mint, "https://www.thewatchbox.com/watches/rolex/rolex-sea-dweller/"));
+    items.push_back(parseListingSnippet("Vintage Submariner Date Tritium Dial", 8950.0, "16610", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 1995, WatchCondition::Good, "https://www.thewatchbox.com/watches/rolex/rolex-submariner/"));
 
     // Explorer, Milgauss, OP
-    items.push_back(parseListingSnippet("Explorer I 36mm Black Dial Caliber 3130", 6650.0, "114270", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2006, WatchCondition::Excellent, "https://www.thewatchbox.com/shop/4619284.html"));
-    items.push_back(parseListingSnippet("Explorer I 36mm Caliber 3230 New Gen", 7450.0, "124270", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2022, WatchCondition::Mint, "https://www.thewatchbox.com/shop/4620195.html"));
-    items.push_back(parseListingSnippet("Milgauss Z-Blue Dial Green Sapphire", 9850.0, "116400GV", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2018, WatchCondition::Excellent, "https://www.thewatchbox.com/shop/4819201.html"));
-    items.push_back(parseListingSnippet("Oyster Perpetual 36 Bright Blue", 6150.0, "126000", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2021, WatchCondition::Excellent, "https://www.thewatchbox.com/shop/4510294.html"));
+    items.push_back(parseListingSnippet("Explorer I 36mm Black Dial Caliber 3130", 6650.0, "114270", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2006, WatchCondition::Excellent, "https://www.thewatchbox.com/watches/rolex/rolex-explorer/"));
+    items.push_back(parseListingSnippet("Explorer I 36mm Caliber 3230 New Gen", 7450.0, "124270", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2022, WatchCondition::Mint, "https://www.thewatchbox.com/watches/rolex/rolex-explorer/"));
+    items.push_back(parseListingSnippet("Milgauss Z-Blue Dial Green Sapphire", 9850.0, "116400GV", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2018, WatchCondition::Excellent, "https://www.thewatchbox.com/watches/rolex/rolex-milgauss/"));
+    items.push_back(parseListingSnippet("Oyster Perpetual 36 Bright Blue", 6150.0, "126000", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2021, WatchCondition::Excellent, "https://www.thewatchbox.com/watches/rolex/rolex-oyster-perpetual/"));
     
     // New Brands
-    items.push_back(parseListingSnippet("Audemars Piguet Royal Oak Selfwinding 41mm", 28500.0, "15500ST", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2020, WatchCondition::Excellent, "https://www.thewatchbox.com/audemarspiguet/royal-oak/"));
-    items.push_back(parseListingSnippet("Citizen Promaster Skyhawk A-T Titanium", 550.0, "JY8020-52E", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2021, WatchCondition::Excellent, "https://www.thewatchbox.com/citizen/promaster/"));
-    items.push_back(parseListingSnippet("Swatch Sistem51 Irony Sistem Boreal Automatic", 180.0, "YIS401G", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2019, WatchCondition::Excellent, "https://www.thewatchbox.com/swatch/sistem51/"));
-    items.push_back(parseListingSnippet("Timex Waterbury Classic Chronograph 40mm", 110.0, "TW2U04300", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2021, WatchCondition::Excellent, "https://www.thewatchbox.com/timex/waterbury/"));
+    items.push_back(parseListingSnippet("Audemars Piguet Royal Oak Selfwinding 41mm", 28500.0, "15500ST", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2020, WatchCondition::Excellent, "https://www.thewatchbox.com/watches/audemars-piguet/"));
+    items.push_back(parseListingSnippet("Citizen Promaster Skyhawk A-T Titanium", 550.0, "JY8020-52E", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2021, WatchCondition::Excellent, "https://www.thewatchbox.com/watches/citizen/"));
+    items.push_back(parseListingSnippet("Swatch Sistem51 Irony Sistem Boreal Automatic", 180.0, "YIS401G", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2019, WatchCondition::Excellent, "https://www.thewatchbox.com/watches/swatch/"));
+    items.push_back(parseListingSnippet("Timex Waterbury Classic Chronograph 40mm", 110.0, "TW2U04300", "WatchBox", "WatchBox Global Vault", 4.9, true, true, true, 2021, WatchCondition::Excellent, "https://www.thewatchbox.com/watches/timex/"));
 
     return items;
 }
@@ -424,20 +454,20 @@ std::vector<WatchItem> WebScraper::seedWatchBox() {
 std::vector<WatchItem> WebScraper::seedEBay() {
     std::vector<WatchItem> items;
     // Authenticity Guarantee Exchange Listings
-    items.push_back(parseListingSnippet("Explorer 36 Black Tritium Dial Vintage", 6500.0, "14270", "eBay (Authenticity Guarantee)", "VintageRolexCollector", 4.9, true, true, true, 1994, WatchCondition::Good, "https://www.ebay.com/itm/385918274192"));
-    items.push_back(parseListingSnippet("Datejust 36 Two-Tone 18k Yellow Gold / Steel", 5850.0, "16233", "eBay (Authenticity Guarantee)", "JewelersGuild_US", 4.9, true, true, true, 1996, WatchCondition::Good, "https://www.ebay.com/itm/295192847102"));
-    items.push_back(parseListingSnippet("Submariner Date 40mm Ceramic 116610LN Full Kit", 11400.0, "116610LN", "eBay (Authenticity Guarantee)", "CrownAndCaliber_Deals", 4.9, true, true, true, 2017, WatchCondition::Good, "https://www.ebay.com/itm/185920184710"));
-    items.push_back(parseListingSnippet("Explorer II 40mm Neo-Vintage Polar White Dial", 7450.0, "16570", "eBay (Authenticity Guarantee)", "SwissTime Vault", 4.9, true, true, true, 2002, WatchCondition::Good, "https://www.ebay.com/itm/394819201847"));
-    items.push_back(parseListingSnippet("Vintage Day-Date 36 18k Yellow Gold President", 15800.0, "18238", "eBay (Authenticity Guarantee)", "EstateGoldJewelers", 4.8, true, true, true, 1991, WatchCondition::Good, "https://www.ebay.com/itm/285910284719"));
-    items.push_back(parseListingSnippet("Vintage Submariner No-Date Matte Dial", 12900.0, "5513", "eBay (Authenticity Guarantee)", "HeritageHorology", 5.0, true, true, true, 1978, WatchCondition::Fair, "https://www.ebay.com/itm/374910284710"));
-    items.push_back(parseListingSnippet("GMT-Master II 'Batman' Ceramic Bezel 116710BLNR", 13450.0, "116710BLNR", "eBay (Authenticity Guarantee)", "CrownEstateLuxury", 4.9, true, true, true, 2016, WatchCondition::Good, "https://www.ebay.com/itm/195829104827"));
-    items.push_back(parseListingSnippet("Datejust 41 Stainless Steel Rhodium Dial Jubilee", 10450.0, "126334", "eBay (Authenticity Guarantee)", "LuxuryTimeHoldings", 4.9, true, true, true, 2021, WatchCondition::Good, "https://www.ebay.com/itm/275918204819"));
+    items.push_back(parseListingSnippet("Explorer 36 Black Tritium Dial Vintage", 6500.0, "14270", "eBay (Authenticity Guarantee)", "VintageRolexCollector", 4.9, true, true, true, 1994, WatchCondition::Good, "https://www.ebay.com/sch/i.html?_nkw=Rolex+14270+Explorer&LH_ItemCondition=3000"));
+    items.push_back(parseListingSnippet("Datejust 36 Two-Tone 18k Yellow Gold / Steel", 5850.0, "16233", "eBay (Authenticity Guarantee)", "JewelersGuild_US", 4.9, true, true, true, 1996, WatchCondition::Good, "https://www.ebay.com/sch/i.html?_nkw=Rolex+16233+Datejust&LH_ItemCondition=3000"));
+    items.push_back(parseListingSnippet("Submariner Date 40mm Ceramic 116610LN Full Kit", 11400.0, "116610LN", "eBay (Authenticity Guarantee)", "CrownAndCaliber_Deals", 4.9, true, true, true, 2017, WatchCondition::Good, "https://www.ebay.com/sch/i.html?_nkw=Rolex+116610LN+Submariner&LH_ItemCondition=3000"));
+    items.push_back(parseListingSnippet("Explorer II 40mm Neo-Vintage Polar White Dial", 7450.0, "16570", "eBay (Authenticity Guarantee)", "SwissTime Vault", 4.9, true, true, true, 2002, WatchCondition::Good, "https://www.ebay.com/sch/i.html?_nkw=Rolex+16570+Explorer+II&LH_ItemCondition=3000"));
+    items.push_back(parseListingSnippet("Vintage Day-Date 36 18k Yellow Gold President", 15800.0, "18238", "eBay (Authenticity Guarantee)", "EstateGoldJewelers", 4.8, true, true, true, 1991, WatchCondition::Good, "https://www.ebay.com/sch/i.html?_nkw=Rolex+18238+Day+Date&LH_ItemCondition=3000"));
+    items.push_back(parseListingSnippet("Vintage Submariner No-Date Matte Dial", 12900.0, "5513", "eBay (Authenticity Guarantee)", "HeritageHorology", 5.0, true, true, true, 1978, WatchCondition::Fair, "https://www.ebay.com/sch/i.html?_nkw=Rolex+5513+Submariner&LH_ItemCondition=3000"));
+    items.push_back(parseListingSnippet("GMT-Master II 'Batman' Ceramic Bezel 116710BLNR", 13450.0, "116710BLNR", "eBay (Authenticity Guarantee)", "CrownEstateLuxury", 4.9, true, true, true, 2016, WatchCondition::Good, "https://www.ebay.com/sch/i.html?_nkw=Rolex+116710BLNR+GMT&LH_ItemCondition=3000"));
+    items.push_back(parseListingSnippet("Datejust 41 Stainless Steel Rhodium Dial Jubilee", 10450.0, "126334", "eBay (Authenticity Guarantee)", "LuxuryTimeHoldings", 4.9, true, true, true, 2021, WatchCondition::Good, "https://www.ebay.com/sch/i.html?_nkw=Rolex+126334+Datejust&LH_ItemCondition=3000"));
 
     // Flagged suspicious clone listing for test safeguard
-    items.push_back(parseListingSnippet("Rolex Daytona 116500LN Stainless Steel White Dial Super Clone", 1200.0, "116500LN", "eBay (Peer Seller)", "NewSeller_99382", 2.1, false, false, false, 2022, WatchCondition::Mint, "https://www.ebay.com/itm/401928471029"));
+    items.push_back(parseListingSnippet("Rolex Daytona 116500LN Stainless Steel White Dial Super Clone", 1200.0, "116500LN", "eBay (Peer Seller)", "NewSeller_99382", 2.1, false, false, false, 2022, WatchCondition::Mint, "https://www.ebay.com/sch/i.html?_nkw=Rolex+Daytona+116500LN"));
     
     // New Brands
-    items.push_back(parseListingSnippet("Audemars Piguet Royal Oak Offshore Chronograph Black", 19800.0, "26470ST", "eBay (Authenticity Guarantee)", "LuxuryTimeHoldings", 4.9, true, true, true, 2016, WatchCondition::Good, "https://www.ebay.com/sch/i.html?_nkw=AP+26470ST+Authenticity+Guarantee"));
+    items.push_back(parseListingSnippet("Audemars Piguet Royal Oak Offshore Chronograph Black", 19800.0, "26470ST", "eBay (Authenticity Guarantee)", "LuxuryTimeHoldings", 4.9, true, true, true, 2016, WatchCondition::Good, "https://www.ebay.com/sch/i.html?_nkw=AP+26470ST"));
     items.push_back(parseListingSnippet("Citizen Eco-Drive Garrison Canvas Strap Watch", 110.0, "BM8180-03E", "eBay (Authenticity Guarantee)", "EverydayGear_Direct", 4.8, true, true, true, 2022, WatchCondition::Excellent, "https://www.ebay.com/sch/i.html?_nkw=Citizen+BM8180-03E"));
     items.push_back(parseListingSnippet("Swatch Originals Once Again Quartz Watch", 55.0, "GB743", "eBay (Peer Seller)", "DiscountWatchSupply", 4.6, false, true, false, 2023, WatchCondition::Excellent, "https://www.ebay.com/sch/i.html?_nkw=Swatch+GB743"));
     items.push_back(parseListingSnippet("Timex Expedition Scout 40 Brown Leather Band", 45.0, "TW4B04700", "eBay (Peer Seller)", "GearStore_Outlet", 4.7, false, true, false, 2021, WatchCondition::Good, "https://www.ebay.com/sch/i.html?_nkw=Timex+TW4B04700"));
